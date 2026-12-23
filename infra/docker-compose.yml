@@ -1,5 +1,4 @@
 name: dutch-vocab
-
 services:
   db:
     image: postgres:16-alpine
@@ -10,41 +9,44 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dutch_password}
       POSTGRES_DB: ${POSTGRES_DB:-dutch_vocabulary}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dutch_user}"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dutch_user} -d ${POSTGRES_DB:-dutch_vocabulary}"]
+      interval: 3s
       timeout: 5s
-      retries: 5
-
+      retries: 20
   vocab:
     build:
       context: ..
       dockerfile: infra/Dockerfile
       args:
-        BUILDKIT_INLINE_CACHE: "1"
+        LOCAL_UID: ${LOCAL_UID:-1001}
+        LOCAL_GID: ${LOCAL_GID:-1001}
     image: dutch-vocab:latest
     container_name: dutch-vocab-app
     restart: unless-stopped
     ports:
-      - "${APP_PORT:-3000}:3000"
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-dutch_user}:${POSTGRES_PASSWORD:-dutch_password}@db:5432/${POSTGRES_DB:-dutch_vocabulary}
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: 1
+      BACKUP_DIR: /app/input
+      BACKUP_MIRROR_DIR: /app/docker-backup
     volumes:
       - ../input:/app/input
       - vocab_docker_backups:/app/docker-backup
-    user: "${UID:-501}:${GID:-20}"
     depends_on:
       db:
         condition: service_healthy
-
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
 volumes:
   postgres_data:
-    driver: local
   vocab_docker_backups:
-    driver: local

@@ -1,26 +1,23 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import { Providers } from "@/src/components/Providers";
-
-const inter = Inter({ subsets: ["latin"] });
-
+import type { Metadata } from 'next';
+import './globals.css';
+import { Providers } from '@/src/components/Providers';
 export const metadata: Metadata = {
-  title: "Dutch Vocab - Learn Dutch Vocabulary",
-  description: "Learn Dutch vocabulary with interactive flashcards, practice sentences, and real-world examples",
+  title: 'Dutch — A little, every day',
+  description:
+    'Build your Dutch vocabulary with contextual examples, active recall, and spaced review.',
 };
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
-        <Providers>
-          {children}
-        </Providers>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('theme');document.documentElement.classList.toggle('dark',t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches));}catch(e){document.documentElement.classList.toggle('dark',matchMedia('(prefers-color-scheme: dark)').matches);}})();`,
+          }}
+        />
+      </head>
+      <body>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

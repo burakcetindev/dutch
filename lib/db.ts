@@ -1,10 +1,17 @@
 import { Pool } from 'pg';
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || 'postgresql://localhost:5432/dutch_vocab',
-  max: 20,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
-});
-
+const globalForDb = globalThis as unknown as { vocabularyPool?: Pool };
+const pool =
+  globalForDb.vocabularyPool ??
+  new Pool({
+    connectionString: process.env.DATABASE_URL || 'postgresql://localhost:5432/dutch_vocab',
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
+    statement_timeout: 15000,
+  });
+if (!globalForDb.vocabularyPool) {
+  pool.on('error', (error) => console.error('Idle database connection failed:', error.message));
+  globalForDb.vocabularyPool = pool;
+}
 export default pool;

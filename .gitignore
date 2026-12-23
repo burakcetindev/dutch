@@ -43,3 +43,21 @@ next-env.d.ts
 
 # User data
 /.next/cache
+
+.ai-agent/
+
+# Isolated browser-test output and backup files
+/.next-e2e/
+/.next-test/
+/test-results/
+/playwright-report/
+/docker-backup/
+/input/*.dump
+/input/pre-upgrade-*
+
+# All personal imports, exports and learning snapshots stay local.
+/input/*
+!/input/.gitkeep
+.env.*
+!.env.example
+/local-data/

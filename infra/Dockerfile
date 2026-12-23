@@ -1,48 +1,24 @@
 # syntax=docker/dockerfile:1
-
-# Build stage
-FROM node:20-alpine AS builder
-
+FROM node:24-alpine AS builder
 WORKDIR /app
-
-# Copy package files ONLY (maximizes cache hit)
 COPY package.json package-lock.json ./
-
-# Install dependencies with persistent cache mount
-# Cache survives between builds = instant installs on rebuild
-RUN --mount=type=cache,id=npm-cache,target=/root/.npm \
-    npm ci
-
-# Copy ONLY files needed for build (excludes tests, docs, etc per .dockerignore)
+RUN --mount=type=cache,id=dutch-npm,target=/root/.npm npm ci
 COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN --mount=type=cache,id=dutch-next,target=/app/.next/cache npm run build
 
-# Build with Next.js cache mount for faster rebuilds
-RUN --mount=type=cache,id=next-cache,target=/app/.next/cache \
-    npm run build
-
-# Production stage - minimal runtime image
-FROM node:20-alpine AS runner
-
+FROM node:24-alpine AS runner
 WORKDIR /app
-
-ENV NODE_ENV=production \
-    PORT=3000 \
-    NEXT_TELEMETRY_DISABLED=1 \
-    HOSTNAME="0.0.0.0"
-
-# Create non-root user and directories with proper permissions
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nextjs && \
-    mkdir -p .next input docker-backup && \
-    chown -R nextjs:nodejs .next input && \
-    chown -R 501:20 docker-backup
-
-# Copy standalone output (already includes minimal node_modules)
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-
-USER nextjs
+ARG LOCAL_UID=1001
+ARG LOCAL_GID=1001
+ENV NODE_ENV=production PORT=3000 NEXT_TELEMETRY_DISABLED=1 HOSTNAME="0.0.0.0"
+RUN mkdir -p .next input docker-backup && chown -R ${LOCAL_UID}:${LOCAL_GID} /app
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/scripts/migrate.cjs ./scripts/migrate.cjs
+COPY --from=builder /app/infra/init.sql ./infra/init.sql
+COPY --from=builder /app/migrations ./migrations
+USER ${LOCAL_UID}:${LOCAL_GID}
 EXPOSE 3000
-
-CMD ["node", "server.js"]
+CMD ["sh", "-c", "node scripts/migrate.cjs && exec node server.js"]
