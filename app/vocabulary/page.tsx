@@ -1,500 +1,233 @@
-"use client";
+'use client';
+import { Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { Search, Plus, ArrowLeft, ArrowRight, SlidersHorizontal, X } from 'lucide-react';
+import { useVocabulary } from '@/src/components/VocabularyProvider';
+import { WordCard } from '@/src/components/vocabulary/WordCard';
+import { WordDialog } from '@/src/components/vocabulary/WordDialog';
+import { filterVocabulary, getFilterOptions } from '@/lib/stats';
+const PAGE_SIZE = 24;
 
-import { useState, useEffect, useMemo, Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { VocabularyWord } from "@/types/vocabulary";
-import { VocabularyCard } from "@/src/components/vocabulary/VocabularyCard";
-import {
-  saveVocabularyToStorage,
-  updateWordProgress,
-} from "@/lib/vocabulary";
-import { filterVocabulary, getFilterOptions } from "@/lib/stats";
-import { showToast } from "@/lib/toast";
-import {
-  ArrowLeft,
-  Search,
-  SortAsc,
-  SortDesc,
-  BookOpen,
-  Sparkles,
-} from "lucide-react";
-import { ConfettiEffect, SkeletonCard, FloatingParticles } from "@/src/components/animations";
-
-type SortBy = "alphabetical" | "category" | "progress" | "level";
-type SortOrder = "asc" | "desc";
-
-function VocabularyContent() {
-  const searchParams = useSearchParams();
-
-  const [vocabulary, setVocabulary] = useState<VocabularyWord[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [showConfetti, setShowConfetti] = useState(false);
-  const [filterOptions, setFilterOptions] = useState({
-    categories: [] as string[],
-    levels: [] as string[],
-    functions: [] as string[],
-  });
-
-  const [filters, setFilters] = useState({
-    category: searchParams.get("category") || "all",
-    level: searchParams.get("level") || "all",
-    progress: searchParams.get("progress") || "all",
-    function: searchParams.get("function") || "all",
-    search: searchParams.get("search") || "",
-  });
-
-  const [sortBy, setSortBy] = useState<SortBy>("alphabetical");
-  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
-
-  // Update filters when URL params change
+function Library() {
+  const { words, loading, error } = useVocabulary();
+  const params = useSearchParams();
+  const [search, setSearch] = useState(params.get('search') || '');
+  const deferredSearch = useDeferredValue(search);
   useEffect(() => {
-    setFilters({
-      category: searchParams.get("category") || "all",
-      level: searchParams.get("level") || "all",
-      progress: searchParams.get("progress") || "all",
-      function: searchParams.get("function") || "all",
-      search: searchParams.get("search") || "",
-    });
-  }, [searchParams]);
-
-  useEffect(() => {
-    const loadData = async () => {
-      setIsLoading(true);
-      try {
-        const response = await fetch("/api/vocabulary-db");
-        if (!response.ok) {
-          throw new Error('Database request failed');
-        }
-        
-        const data = await response.json();
-        setVocabulary(data.vocabulary || []);
-        setFilterOptions(getFilterOptions(data.vocabulary || []));
-      } catch (error) {
-        console.error("Error loading from database:", error);
-        alert("Failed to load data from database. Please return to home and reload.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    
-    loadData();
-  }, []);
-
-  const handleProgressChange = async (wordId: string, progress: "new" | "learning" | "mastered") => {
-    const word = vocabulary.find(w => w.id === wordId);
-    const wordName = word?.dutch || 'Word';
-    const previousProgress = word?.progress;
-    
-    const updated = updateWordProgress(vocabulary, wordId, progress);
-    setVocabulary(updated);
-    saveVocabularyToStorage(updated);
-    
-    // Save to database
-    try {
-      await fetch("/api/vocabulary-db", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: wordId, updates: { progress } })
-      });
-      
-      // Show toast with appropriate color based on progress
-      const toastConfig = {
-        new: { message: `"${wordName}" marked as New`, type: 'error' as const },
-        learning: { message: `"${wordName}" marked as Learning`, type: 'warning' as const },
-        mastered: { message: `"${wordName}" marked as Mastered`, type: 'success' as const }
-      };
-      
-      showToast(toastConfig[progress]);
-      
-      // Trigger confetti when a word is mastered (and wasn't already mastered)
-      if (progress === 'mastered' && previousProgress !== 'mastered') {
-        setShowConfetti(true);
-      }
-    } catch (error) {
-      console.error("Error updating progress in database:", error);
-      showToast({ message: `Failed to update "${wordName}"`, type: 'error' });
-    }
+    setSearch(params.get('search') || '');
+  }, [params]);
+  const [dialog, setDialog] = useState(false);
+  const options = useMemo(() => getFilterOptions(words), [words]);
+  const filters = useMemo(
+    () => ({
+      category: params.get('category') || 'all',
+      level: params.get('level') || 'all',
+      progress: params.get('progress') || 'all',
+      function: params.get('function') || 'all',
+      search: deferredSearch,
+    }),
+    [params, deferredSearch],
+  );
+  const sort = params.get('sort') || 'alphabetical';
+  const filtered = useMemo(() => {
+    const result = filterVocabulary(words, filters);
+    return result.sort((a, b) =>
+      sort === 'recent'
+        ? (b.createdAt || '').localeCompare(a.createdAt || '')
+        : sort === 'level'
+          ? a.level.localeCompare(b.level) || a.dutch.localeCompare(b.dutch, 'nl')
+          : a.dutch.localeCompare(b.dutch, 'nl'),
+    );
+  }, [words, filters, sort]);
+  const requestedPage = Number(params.get('page'));
+  const validPage = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const page = Math.min(Math.ceil(filtered.length / PAGE_SIZE) || 1, validPage);
+  const pageCount = Math.ceil(filtered.length / PAGE_SIZE);
+  const change = (key: string, value: string) => {
+    const next = new URLSearchParams(window.location.search);
+    if (value && value !== 'all') next.set(key, value);
+    else next.delete(key);
+    if (key !== 'page') next.delete('page');
+    // Query-only filters use native history: no server navigation or lost keystrokes.
+    window.history.replaceState(null, '', `/vocabulary${next.size ? `?${next}` : ''}`);
   };
-
-  const handlePracticeAdd = async (wordId: string, sentence: string) => {
-    const updated = vocabulary.map(word => {
-      if (word.id === wordId) {
-        return {
-          ...word,
-          practice: [...(word.practice || []), sentence]
-        };
-      }
-      return word;
-    });
-    setVocabulary(updated);
-    
-    // Save to database
-    try {
-      const word = updated.find(w => w.id === wordId);
-      if (word) {
-        await fetch("/api/vocabulary-db", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: wordId, updates: { practice: word.practice } })
-        });
-      }
-    } catch (error) {
-      console.error("Error updating practice in database:", error);
-    }
-  };
-
-  const handlePracticeRemove = async (wordId: string, index: number) => {
-    const updated = vocabulary.map(word => {
-      if (word.id === wordId) {
-        const newPractice = [...(word.practice || [])];
-        newPractice.splice(index, 1);
-        return {
-          ...word,
-          practice: newPractice
-        };
-      }
-      return word;
-    });
-    setVocabulary(updated);
-    
-    // Save to database
-    try {
-      const word = updated.find(w => w.id === wordId);
-      if (word) {
-        await fetch("/api/vocabulary-db", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: wordId, updates: { practice: word.practice } })
-        });
-      }
-    } catch (error) {
-      console.error("Error updating practice in database:", error);
-    }
-  };
-
-  const handlePracticeEdit = async (wordId: string, index: number, newSentence: string) => {
-    const updated = vocabulary.map(word => {
-      if (word.id === wordId) {
-        const newPractice = [...(word.practice || [])];
-        newPractice[index] = newSentence;
-        return {
-          ...word,
-          practice: newPractice
-        };
-      }
-      return word;
-    });
-    setVocabulary(updated);
-    
-    // Save to database
-    try {
-      const word = updated.find(w => w.id === wordId);
-      if (word) {
-        await fetch("/api/vocabulary-db", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: wordId, updates: { practice: word.practice } })
-        });
-      }
-    } catch (error) {
-      console.error("Error updating practice in database:", error);
-    }
-  };
-
-  const handleEdit = async (wordId: string, updates: Partial<VocabularyWord>) => {
-    const word = vocabulary.find(w => w.id === wordId);
-    const wordName = word?.dutch || 'Word';
-    
-    const updated = vocabulary.map(w => {
-      if (w.id === wordId) {
-        return { ...w, ...updates };
-      }
-      return w;
-    });
-    setVocabulary(updated);
-    
-    // Save to database
-    try {
-      const response = await fetch("/api/vocabulary-db", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: wordId, updates })
-      });
-      
-      if (response.ok) {
-        showToast({ message: `"${wordName}" modified successfully`, type: 'warning' });
-      } else {
-        const errorData = await response.json().catch(() => ({}));
-        console.error('Update failed:', errorData);
-        throw new Error(errorData.error || 'Failed to update word');
-      }
-    } catch (error) {
-      console.error("Error updating word in database:", error);
-      showToast({ message: `Failed to modify "${wordName}"`, type: 'error' });
-      // Restore original word
-      if (word) {
-        setVocabulary(vocabulary);
-      }
-    }
-  };
-
-  const handleDelete = async (wordId: string) => {
-    const word = vocabulary.find(w => w.id === wordId);
-    const wordName = word?.dutch || 'Word';
-    const updated = vocabulary.filter(w => w.id !== wordId);
-    setVocabulary(updated);
-    
-    // Delete from database
-    try {
-      const response = await fetch(`/api/vocabulary-db?id=${wordId}`, {
-        method: "DELETE"
-      });
-      
-      if (response.ok) {
-        showToast({ message: `"${wordName}" deleted from library`, type: 'error' });
-      } else {
-        throw new Error('Failed to delete word');
-      }
-    } catch (error) {
-      console.error("Error deleting word from database:", error);
-      showToast({ message: `Failed to delete "${wordName}"`, type: 'error' });
-      // Restore the word if database delete failed
-      if (word) {
-        setVocabulary([...updated, word]);
-      }
-    }
-  };
-
-  const filteredAndSortedWords = useMemo(() => {
-    const filtered = filterVocabulary(vocabulary, filters);
-
-    // Sort
-    filtered.sort((a, b) => {
-      let comparison = 0;
-
-      switch (sortBy) {
-        case "alphabetical":
-          comparison = a.dutch.localeCompare(b.dutch);
-          break;
-        case "category": {
-          const catA = a.categories[0] || "";
-          const catB = b.categories[0] || "";
-          comparison = catA.localeCompare(catB);
-          break;
-        }
-        case "progress": {
-          const progressOrder = { new: 0, learning: 1, mastered: 2 };
-          comparison = progressOrder[a.progress] - progressOrder[b.progress];
-          break;
-        }
-        case "level":
-          comparison = a.level.localeCompare(b.level);
-          break;
-      }
-
-      return sortOrder === "asc" ? comparison : -comparison;
-    });
-
-    return filtered;
-  }, [vocabulary, filters, sortBy, sortOrder]);
-
-  const toggleSortOrder = () => {
-    setSortOrder(sortOrder === "asc" ? "desc" : "asc");
-  };
-
+  const active =
+    filters.search ||
+    Object.entries(filters).some(([key, value]) => key !== 'search' && value !== 'all');
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Confetti effect for mastered words */}
-      <ConfettiEffect 
-        trigger={showConfetti} 
-        onComplete={() => setShowConfetti(false)}
-        particleCount={60}
-      />
-
-      {/* Floating particles background */}
-      <FloatingParticles particleCount={12} />
-
-      {/* Animated background blobs */}
-      <div className="absolute inset-0 opacity-20 dark:opacity-30">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-pink-400 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-3xl animate-blob"></div>
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-purple-400 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-3xl animate-blob animation-delay-2000"></div>
-        <div className="absolute bottom-0 left-1/3 w-96 h-96 bg-indigo-400 rounded-full mix-blend-multiply dark:mix-blend-screen filter blur-3xl animate-blob animation-delay-4000"></div>
+    <>
+      <div className="page-heading">
+        <div>
+          <span className="eyebrow">YOUR GROWING COLLECTION</span>
+          <h1>
+            Every word opens a door<span className="accent">.</span>
+          </h1>
+          <p>Explore, revisit, and make these words your own.</p>
+        </div>
+        <button className="button primary" onClick={() => setDialog(true)}>
+          <Plus size={17} /> Add word
+        </button>
       </div>
-
-      <div className="container mx-auto px-4 py-8 max-w-7xl relative z-10">
-        {/* Header */}
-        <div className="mb-8">
-          <Link href="/">
-            <Button className="glass px-6 py-3 hover:scale-105 transition-all">
-              <ArrowLeft className="w-4 h-4 mr-2 text-gray-800 dark:text-gray-200" />
-              <span className="text-gray-800 dark:text-gray-200 font-semibold">Back to Dashboard</span>
-            </Button>
-          </Link>
-          <div className="flex items-center justify-between mt-4">
-            <div>
-              <h1 className="text-5xl font-black bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent flex items-center gap-3 animate-gradient-text">
-                <BookOpen className="w-12 h-12 text-purple-600 dark:text-purple-400" />
-                Dutch Vocab
-              </h1>
-              <p className="text-xl text-gray-700 dark:text-gray-300 mt-2">
-                {filteredAndSortedWords.length} of {vocabulary.length} words
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Filters & Sort */}
-        <div className="glass-card p-6 mb-8 animate-wave-entrance">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
-            {/* Search */}
-            <div className="lg:col-span-2 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <Input
-                type="text"
-                placeholder="Search words..."
-                value={filters.search}
-                onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-                className="pl-10 glass border-purple-200 dark:border-purple-800 bg-white/50 dark:bg-black/50 text-gray-800 dark:text-gray-200"
-              />
-            </div>
-
-            {/* Category Filter */}
-            <Select
-              value={filters.category}
-              onChange={(e) => setFilters({ ...filters, category: e.target.value })}
-              className="glass border-purple-200 dark:border-purple-800 bg-white/50 dark:bg-black/50 text-gray-800 dark:text-gray-200"
+      <div className="library-toolbar">
+        <label className="search-box">
+          <Search size={19} />
+          <span className="sr-only">Search vocabulary</span>
+          <input
+            type="search"
+            value={search}
+            placeholder="Find a Dutch word, meaning, or example…"
+            onChange={(event) => {
+              setSearch(event.target.value);
+              change('search', event.target.value);
+            }}
+          />
+        </label>
+        <Link href="/practice" className="button secondary">
+          Practice <ArrowRight size={17} />
+        </Link>
+      </div>
+      <div className="filters">
+        <span className="filter-label">
+          <SlidersHorizontal size={16} /> Filter
+        </span>
+        <label>
+          <span className="sr-only">Category</span>
+          <select
+            value={filters.category}
+            onChange={(event) => change('category', event.target.value)}
+          >
+            <option value="all">All topics</option>
+            {options.categories.map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="sr-only">Level</span>
+          <select value={filters.level} onChange={(event) => change('level', event.target.value)}>
+            <option value="all">All levels</option>
+            {options.levels.map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="sr-only">Progress</span>
+          <select
+            value={filters.progress}
+            onChange={(event) => change('progress', event.target.value)}
+          >
+            <option value="all">All progress</option>
+            <option value="new">New</option>
+            <option value="learning">Learning</option>
+            <option value="mastered">Mastered</option>
+          </select>
+        </label>
+        {options.functions.length > 0 && (
+          <label>
+            <span className="sr-only">Function</span>
+            <select
+              value={filters.function}
+              onChange={(event) => change('function', event.target.value)}
             >
-              <option value="all">All Categories</option>
-              {filterOptions.categories.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
+              <option value="all">All functions</option>
+              {options.functions.map((v) => (
+                <option key={v}>{v}</option>
               ))}
-            </Select>
-
-            {/* Level Filter */}
-            <Select
-              value={filters.level}
-              onChange={(e) => setFilters({ ...filters, level: e.target.value })}
-              className="glass border-purple-200 dark:border-purple-800 bg-white/50 dark:bg-black/50 text-gray-800 dark:text-gray-200"
-            >
-              <option value="all">All Levels</option>
-              <option value="A1-A2">A1-A2</option>
-              <option value="B1-B2">B1-B2</option>
-              <option value="C1-C2">C1-C2</option>
-            </Select>
-
-            {/* Progress Filter */}
-            <Select
-              value={filters.progress}
-              onChange={(e) => setFilters({ ...filters, progress: e.target.value })}
-              className="glass border-purple-200 dark:border-purple-800 bg-white/50 dark:bg-black/50 text-gray-800 dark:text-gray-200"
-            >
-              <option value="all">All Progress</option>
-              <option value="new">New</option>
-              <option value="learning">Learning</option>
-              <option value="mastered">Mastered</option>
-            </Select>
-
-            {/* Sort */}
-            <div className="flex gap-2">
-              <Select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortBy)}
-                className="glass border-purple-200 dark:border-purple-800 bg-white/50 dark:bg-black/50 text-gray-800 dark:text-gray-200 flex-1"
-              >
-                <option value="alphabetical">A-Z</option>
-                <option value="category">Category</option>
-                <option value="progress">Progress</option>
-                <option value="level">Level</option>
-              </Select>
-              <button
-                onClick={toggleSortOrder}
-                className="glass px-4 rounded-md border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-purple-900/20 hover:scale-105 transition-all"
-                title={sortOrder === "asc" ? "Ascending" : "Descending"}
-              >
-                {sortOrder === "asc" ? (
-                  <SortAsc className="w-5 h-5 text-gray-800 dark:text-gray-200" />
-                ) : (
-                  <SortDesc className="w-5 h-5 text-gray-800 dark:text-gray-200" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Word Cards */}
-        {isLoading ? (
-          <div className="grid grid-cols-1 gap-6">
-            {[...Array(5)].map((_, i) => (
-              <SkeletonCard key={i} />
-            ))}
-          </div>
-        ) : filteredAndSortedWords.length === 0 ? (
-          <div className="glass-card p-12 text-center bg-white/90 dark:bg-gray-900/90 animate-wave-entrance">
-            <Sparkles className="w-16 h-16 mx-auto mb-4 text-purple-500 animate-float" />
-            <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-              No words found
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400">
-              Try adjusting your filters or search query
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-6">
-            {filteredAndSortedWords.map((word, index) => (
-              <div 
-                key={word.id}
-                className="animate-stagger-item"
-                style={{ animationDelay: `${Math.min(index * 0.05, 0.5)}s` }}
-              >
-                <VocabularyCard
-                  word={word}
-                  onProgressChange={handleProgressChange}
-                  onPracticeAdd={handlePracticeAdd}
-                  onPracticeRemove={handlePracticeRemove}
-                  onPracticeEdit={handlePracticeEdit}
-                  onEdit={handleEdit}
-                  onDelete={handleDelete}
-                />
-              </div>
-            ))}
-          </div>
+            </select>
+          </label>
+        )}
+        {active && (
+          <button
+            className="text-link"
+            onClick={() => {
+              setSearch('');
+              window.history.replaceState(null, '', '/vocabulary');
+            }}
+          >
+            <X size={14} /> Clear
+          </button>
         )}
       </div>
-
-      <style jsx>{`
-        @keyframes blob {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          25% { transform: translate(20px, -50px) scale(1.1); }
-          50% { transform: translate(-20px, 20px) scale(0.9); }
-          75% { transform: translate(50px, 50px) scale(1.05); }
-        }
-        @keyframes slideIn {
-          from { transform: translateX(400px); opacity: 0; }
-          to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes slideOut {
-          from { transform: translateX(0); opacity: 1; }
-          to { transform: translateX(400px); opacity: 0; }
-        }
-        .animate-blob {
-          animation: blob 20s infinite;
-        }
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-      `}</style>
-    </div>
+      <div className="results-heading">
+        <span aria-live="polite">
+          {filtered.length.toLocaleString()} {filtered.length === 1 ? 'word' : 'words'}
+          {active ? ` of ${words.length.toLocaleString()}` : ' in your collection'}
+        </span>
+        <label>
+          Sort by{' '}
+          <select value={sort} onChange={(event) => change('sort', event.target.value)}>
+            <option value="alphabetical">Dutch A–Z</option>
+            <option value="recent">Recently added</option>
+            <option value="level">Learning level</option>
+          </select>
+        </label>
+      </div>
+      {loading && !words.length ? (
+        <div className="loading-panel" role="status">
+          Loading your words…
+        </div>
+      ) : !filtered.length ? (
+        <div className="empty-panel">
+          <h2>
+            {error
+              ? 'Your collection is unavailable.'
+              : active
+                ? 'No words found.'
+                : 'A fresh page, full of possibilities.'}
+          </h2>
+          <p>
+            {active
+              ? 'Try another search or clear the filters.'
+              : 'Add starter vocabulary or import your collection from the overview.'}
+          </p>
+          <Link className="button secondary" href="/">
+            Back to overview
+          </Link>
+        </div>
+      ) : (
+        <div className="word-grid">
+          {filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((word) => (
+            <WordCard key={word.id} word={word} />
+          ))}
+        </div>
+      )}
+      {pageCount > 1 && (
+        <nav className="pagination" aria-label="Word library pages">
+          <button
+            className="button secondary"
+            disabled={page <= 1}
+            onClick={() => {
+              change('page', String(page - 1));
+              window.scrollTo({ top: 0 });
+            }}
+          >
+            <ArrowLeft size={16} /> Previous
+          </button>
+          <span>
+            Page {page} of {pageCount}
+          </span>
+          <button
+            className="button secondary"
+            disabled={page >= pageCount}
+            onClick={() => {
+              change('page', String(page + 1));
+              window.scrollTo({ top: 0 });
+            }}
+          >
+            Next <ArrowRight size={16} />
+          </button>
+        </nav>
+      )}
+      {dialog && <WordDialog onClose={() => setDialog(false)} />}
+    </>
   );
 }
-
 export default function VocabularyPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="text-2xl text-purple-600">Loading...</div></div>}>
-      <VocabularyContent />
+    <Suspense fallback={<div className="loading-panel">Opening your library…</div>}>
+      <Library />
     </Suspense>
   );
 }

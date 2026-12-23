@@ -1,8 +1,8 @@
 // Data types for Dutch vocabulary app
 
-export type CEFRLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2" | "A1-A2" | "B1-B2" | "C1-C2";
+export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'A1-A2' | 'B1-B2' | 'C1-C2';
 
-export type ProgressStatus = "new" | "learning" | "mastered";
+export type ProgressStatus = 'new' | 'learning' | 'mastered';
 
 export interface VocabularyWord {
   id: string;
@@ -28,7 +28,11 @@ export interface VocabularyWord {
   progress: ProgressStatus;
   notes?: string;
   createdAt?: string;
+  updatedAt?: string;
   lastReviewed?: string;
+  nextReview?: string;
+  intervalDays?: number;
+  reviewCount?: number;
 }
 
 export interface VocabularyStats {
@@ -43,13 +47,13 @@ export interface VocabularyStats {
 export interface ExcelRow {
   Dutch?: string;
   English?: string;
-  "Part of Speech"?: string;
+  'Part of Speech'?: string;
   Level?: string;
   Categories?: string;
   Functions?: string;
   Contexts?: string;
-  "Example (NL)"?: string;
-  "Example (EN)"?: string;
+  'Example (NL)'?: string;
+  'Example (EN)'?: string;
   Progress?: string;
   Notes?: string;
   [key: string]: string | undefined;

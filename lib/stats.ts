@@ -1,4 +1,4 @@
-import { VocabularyWord, VocabularyStats, CEFRLevel } from "@/types/vocabulary";
+import { VocabularyWord, VocabularyStats, CEFRLevel } from '@/types/vocabulary';
 
 /**
  * Calculate statistics from vocabulary data
@@ -16,18 +16,18 @@ export function calculateStats(vocabulary: VocabularyWord[]): VocabularyStats {
       B2: 0,
       C1: 0,
       C2: 0,
-      "A1-A2": 0,
-      "B1-B2": 0,
-      "C1-C2": 0,
+      'A1-A2': 0,
+      'B1-B2': 0,
+      'C1-C2': 0,
     },
-    byCategory: {},
+    byCategory: Object.create(null),
   };
 
   vocabulary.forEach((word) => {
     // Count by progress
-    if (word.progress === "new") stats.new++;
-    else if (word.progress === "learning") stats.learning++;
-    else if (word.progress === "mastered") stats.mastered++;
+    if (word.progress === 'new') stats.new++;
+    else if (word.progress === 'learning') stats.learning++;
+    else if (word.progress === 'mastered') stats.mastered++;
 
     // Count by level
     if (word.level in stats.byLevel) {
@@ -35,7 +35,7 @@ export function calculateStats(vocabulary: VocabularyWord[]): VocabularyStats {
     }
 
     // Count by category
-    word.categories.forEach((category) => {
+    new Set(word.categories.map(categoryLabel)).forEach((category) => {
       stats.byCategory[category] = (stats.byCategory[category] || 0) + 1;
     });
   });
@@ -54,39 +54,45 @@ export function filterVocabulary(
     progress?: string;
     search?: string;
     function?: string;
-  }
+  },
 ): VocabularyWord[] {
   let filtered = [...vocabulary];
 
-  if (filters.category && filters.category !== "all") {
+  if (filters.category && filters.category !== 'all') {
     filtered = filtered.filter((word) =>
-      word.categories.includes(filters.category!)
+      word.categories.some(
+        (category) => categoryLabel(category) === categoryLabel(filters.category!),
+      ),
     );
   }
 
-  if (filters.level && filters.level !== "all") {
+  if (filters.level && filters.level !== 'all') {
     // Filter by grouped level (A1-A2, B1-B2, C1-C2)
-    filtered = filtered.filter((word) => word.level === filters.level);
+    filtered = filtered.filter(
+      (word) =>
+        word.level === filters.level ||
+        (filters.level?.includes('-') && filters.level.split('-').includes(word.level)),
+    );
   }
 
-  if (filters.progress && filters.progress !== "all") {
+  if (filters.progress && filters.progress !== 'all') {
     filtered = filtered.filter((word) => word.progress === filters.progress);
   }
 
-  if (filters.function && filters.function !== "all") {
+  if (filters.function && filters.function !== 'all') {
     filtered = filtered.filter(
-      (word) => word.functions && word.functions.includes(filters.function!)
+      (word) => word.functions && word.functions.includes(filters.function!),
     );
   }
 
   if (filters.search) {
-    const searchLower = filters.search.toLowerCase();
+    const searchLower = filters.search.trim().toLocaleLowerCase('nl');
     filtered = filtered.filter(
       (word) =>
         word.dutch.toLowerCase().includes(searchLower) ||
         word.english.toLowerCase().includes(searchLower) ||
         word.example?.nl.toLowerCase().includes(searchLower) ||
-        word.example?.en.toLowerCase().includes(searchLower)
+        word.example?.en.toLowerCase().includes(searchLower),
     );
   }
 
@@ -102,7 +108,7 @@ export function getFilterOptions(vocabulary: VocabularyWord[]) {
   const functions = new Set<string>();
 
   vocabulary.forEach((word) => {
-    word.categories.forEach((cat) => categories.add(cat));
+    word.categories.forEach((cat) => categories.add(categoryLabel(cat)));
     levels.add(word.level);
     word.functions?.forEach((func) => functions.add(func));
   });
@@ -112,4 +118,10 @@ export function getFilterOptions(vocabulary: VocabularyWord[]) {
     levels: Array.from(levels).sort(),
     functions: Array.from(functions).sort(),
   };
+}
+
+/** Fold case and spacing for topic navigation without rewriting personal data. */
+export function categoryLabel(value: string): string {
+  const normalized = value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en');
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
 }

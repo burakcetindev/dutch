@@ -60,3 +60,15 @@ docker-compose.yml
 
 # Logs
 *.log
+
+# Keep the migration entrypoint and schema for the runtime image.
+!scripts
+scripts/*
+!scripts/migrate.cjs
+!infra
+infra/*
+!infra/init.sql
+.next-e2e
+.next-test
+test-results
+playwright-report

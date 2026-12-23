@@ -45,3 +45,12 @@ next-env.d.ts
 /.next/cache
 
 .ai-agent/
+
+# Isolated browser-test output and backup files
+/.next-e2e/
+/.next-test/
+/test-results/
+/playwright-report/
+/docker-backup/
+/input/*.dump
+/input/pre-upgrade-*
