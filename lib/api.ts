@@ -2,14 +2,32 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ValidationError } from './validation';
 import { ConflictError } from './repository';
 
-/** Block cross-site writes to the personal, local-only database. */
-export function checkWrite(request: NextRequest) {
-  const origin = request.headers.get('origin');
-  // Next can normalize its internal URL to localhost; Host retains the browser-facing address.
-  const expected = process.env.APP_ORIGIN || `${request.nextUrl.protocol}//${request.headers.get('host') || request.nextUrl.host}`;
-  if ((origin && origin !== expected) || request.headers.get('sec-fetch-site') === 'cross-site') {
-    throw new ForbiddenError('Cross-site writes are not allowed.');
+/** Restrict this personal API to loopback hosts, or one explicitly configured proxy origin. */
+export function checkAccess(request: NextRequest) {
+  const host = request.headers.get('host');
+  if (!host) throw new ForbiddenError('A valid local hostname is required.');
+  let address: URL;
+  try {
+    address = new URL(`${request.nextUrl.protocol}//${host}`);
+  } catch {
+    throw new ForbiddenError('Invalid hostname.');
   }
+  const configured = process.env.APP_ORIGIN ? new URL(process.env.APP_ORIGIN) : undefined;
+  const allowed = configured
+    ? address.host === configured.host
+    : ['localhost', '127.0.0.1', '[::1]'].includes(address.hostname);
+  if (!allowed)
+    throw new ForbiddenError('This personal app only accepts its configured local hostname.');
+  const origin = request.headers.get('origin');
+  const expected = configured?.origin || address.origin;
+  if ((origin && origin !== expected) || request.headers.get('sec-fetch-site') === 'cross-site') {
+    throw new ForbiddenError('Cross-site access is not allowed.');
+  }
+}
+
+/** Require same-origin JSON writes as well as a trusted host. */
+export function checkWrite(request: NextRequest) {
+  checkAccess(request);
   if (!request.headers.get('content-type')?.includes('application/json'))
     throw new ValidationError('Use application/json.');
 }
@@ -53,7 +71,10 @@ export function apiError(error: unknown) {
       { status: 409 },
     );
   }
-  console.error('Vocabulary request failed:', error);
+  console.error('Vocabulary request failed:', {
+    name: error instanceof Error ? error.name : 'UnknownError',
+    code: (error as { code?: string })?.code,
+  });
   return NextResponse.json(
     { error: 'Could not complete the request. Check the database connection and try again.' },
     { status: 500 },

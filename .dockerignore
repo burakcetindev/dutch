@@ -72,3 +72,10 @@ infra/*
 .next-test
 test-results
 playwright-report
+
+# Never send personal learning data or secrets to the Docker builder.
+input
+docker-backup
+local-data
+.env*
+!.env.example

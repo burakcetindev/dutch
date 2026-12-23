@@ -13,6 +13,7 @@ done
 test_port="$(docker port "$container_name" 5432/tcp | cut -d: -f2)"
 export TEST_DATABASE_URL="postgresql://dutch_test:dutch_test@127.0.0.1:${test_port}/dutch_test"
 DATABASE_URL="$TEST_DATABASE_URL" npm run migrate
+npm run check:privacy
 npm run lint
 npm run typecheck
 npm test

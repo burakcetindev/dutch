@@ -54,3 +54,10 @@ next-env.d.ts
 /docker-backup/
 /input/*.dump
 /input/pre-upgrade-*
+
+# All personal imports, exports and learning snapshots stay local.
+/input/*
+!/input/.gitkeep
+.env.*
+!.env.example
+/local-data/

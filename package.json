@@ -17,7 +17,8 @@
     "db:seed": "tsx scripts/import.ts public/data/starter.json",
     "db:audit": "tsx scripts/audit-data.ts",
     "test:e2e": "playwright test",
-    "format": "prettier --write app src lib types __tests__ e2e *.mjs *.ts *.js *.json scripts/*.cjs scripts/*.ts"
+    "format": "prettier --write app src lib types __tests__ e2e *.mjs *.ts *.js *.json scripts/*.cjs scripts/*.ts",
+    "check:privacy": "node scripts/check-private-files.cjs"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

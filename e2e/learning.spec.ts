@@ -200,6 +200,10 @@ test('API rejects invalid writes, stale versions, and cross-site changes', async
     data: { words: starter.slice(0, 1) },
   });
   expect(crossSite.status()).toBe(403);
+  const hostile = await request.get('/api/vocabulary-db', {
+    headers: { Host: 'rebound.example:3001' },
+  });
+  expect(hostile.status()).toBe(403);
   const { vocabulary } = await (await request.get('/api/vocabulary-db')).json();
   const word = vocabulary.find((w: { id: string }) => w.id === 'starter-fiets');
   const stale = await request.put('/api/vocabulary-db', {

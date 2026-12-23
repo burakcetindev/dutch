@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { vocabularyRepository } from '@/lib/repository';
 import { validateUpdates, validateWords, text, ValidationError } from '@/lib/validation';
-import { apiError, checkWrite, readJson } from '@/lib/api';
+import { apiError, checkAccess, checkWrite, readJson } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    checkAccess(request);
     return NextResponse.json(
       { vocabulary: await vocabularyRepository.all() },
       { headers: { 'Cache-Control': 'no-store' } },
