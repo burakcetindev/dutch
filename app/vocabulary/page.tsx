@@ -32,7 +32,9 @@ function Library() {
   const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState(params.get('search') || '');
   useEffect(() => {
-    setSearch(params.get('search') || '');
+    // A delayed router notification can describe an older keystroke.
+    // Read the current address so it cannot overwrite newer local input.
+    setSearch(new URLSearchParams(window.location.search).get('search') || '');
   }, [params]);
   const query = useDebouncedValue(params.toString());
   const remote = useRemote<LibraryPage>(`/api/vocabulary-db?paged=1&${query}`, revision);

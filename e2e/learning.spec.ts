@@ -39,6 +39,22 @@ test('overview, navigation, URL filters, pagination, and browser back work', asy
   expect(errors).toEqual([]);
 });
 
+test('rapid search retains every character on a throttled browser', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.goto('/vocabulary');
+  await expect(page.locator('.word-card').first()).toBeVisible();
+  const input = page.getByRole('searchbox', { name: 'Search vocabulary' });
+  for (const value of ['fiets', 'goedemorgen', 'aandacht', 'gezellig']) {
+    await input.fill('');
+    await input.pressSequentially(value, { delay: 5 });
+    await expect(input).toHaveValue(value);
+    await expect(page).toHaveURL(new RegExp(`search=${value}`));
+  }
+  await page.goBack();
+  await cdp.detach();
+});
+
 test('add, edit, notes, practice sentence and progress persist after reload', async ({
   page,
   request,
