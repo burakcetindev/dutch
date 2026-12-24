@@ -135,6 +135,16 @@ integration('Persistent learning game and complete recovery', () => {
     await answer(session, 'de fiets');
     expect(await queryLibrary({ learned: true })).toMatchObject({ total: 1 });
   });
+  test('mixed mode changes the last format for a word even in a one-word session', async () => {
+    const ids = [words[0].id];
+    await answer(await start('article', true, ids), 'de');
+    const mixed = (await startSession(
+      { mode: 'mixed', size: 1, direction: 'en-nl', ids, cram: true },
+      randomUUID(),
+    )) as StudySession;
+    expect(mixed.question?.wordId).toBe(words[0].id);
+    expect(['choice', 'recall', 'typing']).toContain(mixed.question?.kind);
+  });
   test('word history counts successful days once and keeps the latest lapse visible', async () => {
     const ids = [words[0].id];
     for (const daysAgo of [2, 1, 0, 0]) {
