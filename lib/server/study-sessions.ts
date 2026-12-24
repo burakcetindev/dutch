@@ -13,7 +13,7 @@ import {
 } from '@/types/learning';
 import { makeStudyItem, gradeAnswer } from '@/lib/learning/exercises';
 import { localDay } from '@/lib/learning/achievements';
-import { normalizeAnswer } from '@/lib/learning/labels';
+import { normalizeAnswer, wordLabel } from '@/lib/learning/labels';
 import { reviewIntervals, scheduleFSRS } from '@/lib/learning/scheduler';
 import { transaction } from './transaction';
 import { awardXP, learnerSettings, unlockAchievements } from './game-progress';
@@ -250,8 +250,9 @@ export async function answerSession(input: {
       !!word &&
       !word.suspended &&
       !row.options.cram &&
-      word.dutch === item.word.dutch &&
-      word.english === item.word.english;
+      wordLabel(word) === wordLabel(item.word) &&
+      word.english === item.word.english &&
+      (item.kind !== 'cloze' || word.example?.nl === item.word.example?.nl);
     let nextReview: string | undefined;
     if (scheduled && word) {
       const next = await scheduleFSRS(word, judged.grade);
@@ -292,8 +293,13 @@ export async function answerSession(input: {
       correct: judged.correct,
       expected: item.answer,
       explanation:
-        judged.explanation ||
-        (judged.correct ? 'A little stronger in your memory.' : 'A useful word to revisit soon.'),
+        (judged.explanation ||
+          (judged.correct
+            ? 'A little stronger in your memory.'
+            : 'A useful word to revisit soon.')) +
+        (!scheduled && !row.options.cram
+          ? ' This word changed in your library, so its review date was kept.'
+          : ''),
       xp,
       nextReview,
       scheduled,

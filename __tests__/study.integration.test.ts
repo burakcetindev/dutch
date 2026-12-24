@@ -90,6 +90,14 @@ integration('Persistent learning game and complete recovery', () => {
     expect(summary).toMatchObject({ xp: 12, reviews: 1, today: { words: 1 }, streak: 1 });
     expect(summary.achievements.some((badge) => badge.key === 'first-step')).toBe(true);
   });
+  test('an article correction during a saved session cannot schedule stale content', async () => {
+    const session = await start();
+    await vocabularyRepository.update(words[0].id, { article: 'het' });
+    expect(await answer(session, 'de fiets')).toMatchObject({ correct: true, scheduled: false });
+    expect(
+      (await vocabularyRepository.all()).find((word) => word.id === words[0].id)?.reviewCount,
+    ).toBe(0);
+  });
   test('concurrent answers accept one position exactly once', async () => {
     const session = await start();
     const results = await Promise.allSettled([
