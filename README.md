@@ -1,6 +1,6 @@
 # Woord — your Dutch adventure
 
-**Version 0.1.1** · [Release notes](docs/RELEASE-0.1.1.md) · [Developer guide](docs/README.md)
+**Version 0.1.2** · [Release notes](docs/RELEASE-0.1.2.md) · [Developer guide](docs/README.md)
 
 A private Dutch vocabulary app with playful challenges, spaced repetition, and a
 PostgreSQL database you control. No account or subscription required.
@@ -26,8 +26,8 @@ reuse the database volume and skip packs whose version is already installed.
 ## Find your rhythm
 
 - **Adventure:** your daily goal, streak, XP level, weekly activity and topic quests.
-- **Play & learn:** mixed quests, multiple choice, typing, de/het, memory cards,
-  sentence gaps, and recorded listening. Sessions resume after refresh or navigation.
+- **Play & learn:** mixed quests, Dutch and English choices, typing, de/het, memory cards,
+  sentence gaps, sentence tiles, and recorded listening. Sessions resume after refresh or navigation.
 - **Word library:** fast server-side search, 24-card pages, filters, favorites and
   paused words. Edit meanings, examples, noun articles, plurals, notes and sentences.
 - **Discover:** inspect sources and install public vocabulary packs without
@@ -45,7 +45,8 @@ and a maximum interval of 365 days. Recall offers Again, Hard, Got it and Easy;
 other modes check answers on the server. Dutch accents and known noun articles
 matter. Listening and sentence gaps grade the actual word, without an extra article.
 
-Mixed decks rotate exercise formats and try a different format the next time you see a word.
+Mixed decks spread out exercise formats and try a different format the next time you see a word.
+Build sentences from Dutch tiles or match a Dutch prompt to its English meaning.
 Answer feedback highlights the Dutch and English pair and shows it in context.
 Free practice preserves review dates. Session results offer a round for missed words.
 XP rewards the best effort for each word per local day, so repeated practice
@@ -85,11 +86,22 @@ OpenTaal under its BSD license. Definitions and examples link to their sources.
 Missing examples and unknown genders remain empty; levels are not guessed.
 The catalogue is a learning aid and still benefits from native-speaker review.
 
-There are 184 attributed human pronunciation recordings indexed for common words.
-Four are bundled; other recordings load from Wikimedia Commons when played.
-Automatic listening playback is optional in Settings. No external service grades
-answers or receives your notes. Online playback can fail if Wikimedia is unavailable;
-word practice and the dictionary remain usable offline after installation.
+Open **Pronunciation** on a word card or after an exercise to hear the Dutch word
+or the complete Dutch example. On screens that only show a word, the menu offers
+word playback. Use the voice selector when your browser exposes multiple
+installed Dutch voices. To enable offline speech, download a Dutch voice in your
+device’s speech settings and reopen the page. Woord uses only voices the browser
+reports as local.
+
+Woord also includes 184 attributed human recordings, four of which are bundled
+for offline use. The other recordings load from Wikimedia Commons when you
+choose **Online recording** or play a dedicated listening challenge.
+Automatic playback in dedicated listening challenges is optional in Settings.
+
+Use **Watch real Dutch** after an answer or on a vocabulary card to see
+[YouGlish word examples](https://youglish.com/api/doc/widget) or
+[Easy Dutch conversations](https://www.easy-languages.org/easy-dutch) in the same tab.
+Nothing contacts a video provider before you open the dialog.
 
 See [source revisions, adaptations and licenses](data/sources/README.md).
 

@@ -101,8 +101,9 @@ This is one local profile, not a multi-user account system.
 
 Dictionary content is shipped locally with provenance. Existing licensed human
 recordings are either bundled or fetched from Wikimedia only on playback; optional
-listening autoplay is explicit. No generated speech, advertising, analytics or
-external grading service is used.
+listening autoplay is explicit. Word and sentence playback can also use a Dutch
+voice the browser identifies as local. On-device speech does not send the text
+to a service. There is no advertising, analytics or external grading service.
 
 ## Practical lessons and motion
 
@@ -119,4 +120,4 @@ the page cache so returning to a saved quest fetches its latest position.
 
 The shell uses React ViewTransition around route content with a progressive CSS
 fallback. Card, button, favorite, example and reward animations stay brief;
-reduced motion disables them. No generated audio or soundtrack was added.
+reduced motion disables them.
