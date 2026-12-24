@@ -80,7 +80,8 @@ export function Preferences({ initial }: { initial: LearnerSettings }) {
             onChange={(event) => setSettings({ ...settings, timezone: event.target.value })}
           >
             <option value="UTC">UTC</option>
-            {zones
+            {[...new Set([...zones, initial.timezone, settings.timezone])]
+              .sort()
               .filter((value) => value !== 'UTC')
               .map((value) => (
                 <option key={value}>{value}</option>

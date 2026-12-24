@@ -14,7 +14,7 @@ interface LearningContext {
   revision: number;
   pending: Set<string>;
   reload: () => void;
-  invalidate: () => void;
+  invalidate: (resetWords?: boolean) => void;
   notify: (message: string) => void;
   update: (
     id: string,
@@ -41,7 +41,10 @@ export function VocabularyProvider({ children }: { children: React.ReactNode }) 
   const [pending, setPending] = useState(new Set<string>());
   const locks = useRef(new Set<string>());
   const remote = useRemote<LearningOverview>('/api/learning', revision);
-  const invalidate = useCallback(() => setRevision((value) => value + 1), []);
+  const invalidate = useCallback((resetWords = false) => {
+    if (resetWords) setConfirmed(new Map());
+    setRevision((value) => value + 1);
+  }, []);
   const reload = useCallback(() => {
     setError('');
     invalidate();
@@ -52,10 +55,17 @@ export function VocabularyProvider({ children }: { children: React.ReactNode }) 
     return () => clearTimeout(timer);
   }, [notice]);
   useEffect(() => {
-    const timer = setInterval(() => {
+    const refreshVisible = () => {
       if (document.visibilityState === 'visible' && !locks.current.size) invalidate();
-    }, 60000);
-    return () => clearInterval(timer);
+    };
+    const timer = setInterval(refreshVisible, 60000);
+    window.addEventListener('focus', refreshVisible);
+    document.addEventListener('visibilitychange', refreshVisible);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('focus', refreshVisible);
+      document.removeEventListener('visibilitychange', refreshVisible);
+    };
   }, [invalidate]);
   const mutate = useCallback(
     async (key: string, work: () => Promise<void>) => {

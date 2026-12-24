@@ -98,7 +98,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 19px;
-  align-items: start;
+  align-items: stretch;
 }
 .word-grid.refreshing {
   opacity: 0.78;
@@ -219,7 +219,7 @@
   gap: 5px;
   flex-wrap: wrap;
   min-height: 29px;
-  margin-top: 10px;
+  margin-top: auto;
 }
 .word-tags span {
   display: inline-block;

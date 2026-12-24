@@ -18,7 +18,11 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', testMatch: /audit-.*\.spec\.ts/, use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testMatch: /audit-.*\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
+  ],
   webServer: {
     command: 'npm run dev -- --hostname 127.0.0.1 --port 3001 --webpack',
     url: 'http://127.0.0.1:3001/api/health',

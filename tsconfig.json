@@ -31,5 +31,5 @@
     ".next-e2e/types/**/*.ts",
     ".next-e2e/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", ".next-e2e", ".next-test", ".next-review"]
+  "exclude": ["node_modules", ".next-e2e", ".next-test", ".next-review", "local-data", "input"]
 }

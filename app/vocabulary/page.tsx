@@ -70,7 +70,14 @@ function Library() {
           </h1>
           <p>Explore the meanings. Notice the patterns. Make them yours.</p>
         </div>
-        <button className="button primary" onClick={() => setAdding(true)}>
+        <button
+          className="button primary"
+          disabled={!overview}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            setAdding(true);
+          }}
+        >
           <Plus size={17} />
           Add word
         </button>

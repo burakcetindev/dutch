@@ -27,6 +27,7 @@ function Practice() {
   const [cram, setCram] = useState(!!params.get('mistakes') || !!params.get('word'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [emptyReason, setEmptyReason] = useState('');
   const [startId, setStartId] = useState(() => crypto.randomUUID());
   const sessionId = params.get('session');
   const active = overview?.game.activeSession;
@@ -34,6 +35,7 @@ function Practice() {
     if (busy) return;
     setBusy(true);
     setError('');
+    setEmptyReason('');
     try {
       const result = await requestJSON('/api/study', {
         method: 'POST',
@@ -54,7 +56,7 @@ function Practice() {
         }),
       });
       if (result.empty) {
-        setError(result.reason);
+        setEmptyReason(result.reason);
         setStartId(crypto.randomUUID());
         return;
       }
@@ -128,7 +130,11 @@ function Practice() {
               </button>
             </section>
           )}
-          <fieldset className="practice-setup" disabled={!!active || busy}>
+          <fieldset
+            className="practice-setup"
+            disabled={!!active || busy}
+            onChange={() => setEmptyReason('')}
+          >
             <legend className="sr-only">Choose your practice</legend>
             <div className="section-heading">
               <div>
@@ -139,7 +145,13 @@ function Practice() {
                 <Sparkles size={14} />6 ways to learn + a mixed quest
               </span>
             </div>
-            <ModePicker value={mode} onChange={setMode} />
+            <ModePicker
+              value={mode}
+              onChange={(value) => {
+                setMode(value);
+                setEmptyReason('');
+              }}
+            />
             <section className="panel session-options">
               <div>
                 <span className="eyebrow">02 / MAKE IT YOURS</span>
@@ -223,6 +235,21 @@ function Practice() {
               </div>
             </section>
           </fieldset>
+          {emptyReason && (
+            <section className="empty-panel" role="status">
+              <h2>You’re caught up for this selection.</h2>
+              <p>{emptyReason}</p>
+              <button
+                className="button primary"
+                onClick={() => {
+                  setCram(true);
+                  setEmptyReason('');
+                }}
+              >
+                Switch to free practice
+              </button>
+            </section>
+          )}
           {error && (
             <div className="message error" role="alert">
               {error}

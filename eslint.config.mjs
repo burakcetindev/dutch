@@ -11,6 +11,8 @@ export default defineConfig([
     '.next-test/**',
     'node_modules/**',
     'coverage/**',
+    'local-data/**',
+    'input/**',
     'playwright-report/**',
     'test-results/**',
     '.ai-agent/**',

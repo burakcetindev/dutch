@@ -15,6 +15,7 @@ export function WordCard({ word }: { word: VocabularyWord }) {
   const [sentence, setSentence] = useState('');
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editedSentence, setEditedSentence] = useState('');
+  const [practiceVersion, setPracticeVersion] = useState<string>();
   const [error, setError] = useState('');
   const busy = pending.has(word.id);
   const save = async (work: () => Promise<void>, after?: () => void) => {
@@ -26,7 +27,8 @@ export function WordCard({ word }: { word: VocabularyWord }) {
       setError(failure instanceof Error ? failure.message : 'Unable to save.');
     }
   };
-  const change = (updates: Partial<VocabularyWord>) => update(word.id, updates, word.updatedAt);
+  const change = (updates: Partial<VocabularyWord>, version = word.updatedAt) =>
+    update(word.id, updates, version);
   const article = articleFor(word);
   return (
     <article className={`word-card ${word.suspended ? 'is-paused' : ''}`}>
@@ -144,11 +146,14 @@ export function WordCard({ word }: { word: VocabularyWord }) {
                     event.preventDefault();
                     void save(
                       () =>
-                        change({
-                          practice: word.practice?.map((value, i) =>
-                            i === index ? editedSentence.trim() : value,
-                          ),
-                        }),
+                        change(
+                          {
+                            practice: word.practice?.map((value, i) =>
+                              i === index ? editedSentence.trim() : value,
+                            ),
+                          },
+                          practiceVersion,
+                        ),
                       () => setEditingIndex(null),
                     );
                   }}
@@ -180,6 +185,7 @@ export function WordCard({ word }: { word: VocabularyWord }) {
                 disabled={busy}
                 onClick={() => {
                   setEditingIndex(index);
+                  setPracticeVersion(word.updatedAt);
                   setEditedSentence(formatPracticeSentence(practice));
                 }}
               >
@@ -282,7 +288,10 @@ export function WordCard({ word }: { word: VocabularyWord }) {
             className="icon-button"
             aria-label={`Edit ${word.dutch}`}
             disabled={busy}
-            onClick={() => setEditing(true)}
+            onClick={(event) => {
+              event.currentTarget.focus();
+              setEditing(true);
+            }}
           >
             <Pencil size={16} />
           </button>

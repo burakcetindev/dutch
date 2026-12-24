@@ -8,15 +8,27 @@ import { levels } from '@/lib/validation';
 import { useVocabulary } from '../VocabularyProvider';
 
 /** Native modal supplies focus trapping, Escape dismissal, and focus restoration. */
-export function WordDialog({ word, onClose }: { word?: VocabularyWord; onClose: () => void }) {
+export function WordDialog({
+  word: initialWord,
+  onClose,
+}: {
+  word?: VocabularyWord;
+  onClose: () => void;
+}) {
+  const [word] = useState(initialWord);
   const ref = useRef<HTMLDialogElement>(null);
   const { importWords, update } = useVocabulary();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
     const dialog = ref.current;
+    const opener = document.activeElement;
     dialog?.showModal();
-    return () => dialog?.close();
+    dialog?.querySelector<HTMLInputElement>('[name="dutch"]')?.focus();
+    return () => {
+      dialog?.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
   }, []);
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

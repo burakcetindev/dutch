@@ -23,7 +23,13 @@ export default function Home() {
           </h1>
           <p>Collect words. Build confidence. Find your rhythm.</p>
         </div>
-        <button className="button secondary" onClick={() => setAdding(true)}>
+        <button
+          className="button secondary"
+          onClick={(event) => {
+            event.currentTarget.focus();
+            setAdding(true);
+          }}
+        >
           <Plus size={17} />
           Add word
         </button>

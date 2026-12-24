@@ -10,13 +10,16 @@ function downloadJSON(value: unknown) {
   const link = document.createElement('a');
   link.href = url;
   link.download = 'dutch-complete-recovery.json';
+  document.body.appendChild(link);
   link.click();
+  link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function DataTools() {
-  const { importWords, invalidate, notify } = useVocabulary();
+  const { importWords, invalidate, notify, overview } = useVocabulary();
   const file = useRef<HTMLInputElement>(null);
   const recovery = useRef<HTMLInputElement>(null);
+  const chooseRecovery = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [backup, setBackup] = useState<{
@@ -25,6 +28,7 @@ export function DataTools() {
     learning?: unknown;
   } | null>(null);
   const [confirmation, setConfirmation] = useState('');
+  const [backupName, setBackupName] = useState('');
   const perform = async (key: string, work: () => Promise<void>) => {
     if (busy) return;
     setBusy(key);
@@ -47,7 +51,7 @@ export function DataTools() {
         <DatabaseBackup size={24} />
       </div>
       <div className="data-actions">
-        <button disabled={!!busy} onClick={() => file.current?.click()}>
+        <button disabled={!!busy || !overview} onClick={() => file.current?.click()}>
           <span className="stat-icon sky">
             <Upload size={20} />
           </span>
@@ -57,7 +61,7 @@ export function DataTools() {
           </span>
         </button>
         <button
-          disabled={!!busy}
+          disabled={!!busy || !overview}
           onClick={() =>
             void perform('export', async () => {
               downloadJSON(await requestJSON('/api/export'));
@@ -74,7 +78,7 @@ export function DataTools() {
           </span>
         </button>
         <button
-          disabled={!!busy}
+          disabled={!!busy || !overview}
           onClick={() =>
             void perform('csv', async () => {
               const { vocabulary } = await requestJSON('/api/vocabulary-db');
@@ -93,7 +97,7 @@ export function DataTools() {
           </span>
         </button>
         <button
-          disabled={!!busy}
+          disabled={!!busy || !overview}
           onClick={() =>
             void perform('backup', async () => {
               const result = await requestJSON('/api/save-state', { method: 'POST', body: '{}' });
@@ -114,6 +118,7 @@ export function DataTools() {
         ref={file}
         type="file"
         accept=".json,.csv,.xlsx"
+        hidden
         className="sr-only"
         aria-label="Import vocabulary file"
         onChange={(event) => {
@@ -137,7 +142,8 @@ export function DataTools() {
         </p>
         <button
           className="button secondary small"
-          disabled={!!busy}
+          disabled={!!busy || !overview}
+          ref={chooseRecovery}
           onClick={() => recovery.current?.click()}
         >
           Choose recovery JSON
@@ -146,27 +152,48 @@ export function DataTools() {
           ref={recovery}
           type="file"
           accept=".json"
+          hidden
           className="sr-only"
           aria-label="Choose complete recovery file"
           onChange={(event) => {
             const selected = event.target.files?.[0];
             event.target.value = '';
+            setBackup(null);
+            setConfirmation('');
+            setBackupName('');
             if (selected)
               void perform('read', async () => {
                 if (selected.size > 50 * 1024 * 1024)
                   throw new Error('Recovery files must be under 50 MB.');
-                const parsed = JSON.parse(await selected.text());
-                if (parsed.version !== 2 || !Array.isArray(parsed.vocabulary) || !parsed.learning)
+                let parsed;
+                try {
+                  parsed = JSON.parse(await selected.text());
+                } catch {
+                  throw new Error(
+                    'This file is not valid JSON. Choose a complete recovery JSON file.',
+                  );
+                }
+                if (
+                  !parsed ||
+                  typeof parsed !== 'object' ||
+                  parsed.version !== 2 ||
+                  !Array.isArray(parsed.vocabulary) ||
+                  !parsed.learning
+                )
                   throw new Error(
                     'Choose a complete version 2 recovery file. Other word files belong in Import.',
                   );
                 setBackup(parsed);
+                setBackupName(selected.name);
                 setConfirmation('');
               });
           }}
         />
         {backup && (
           <div className="restore-preview">
+            <p>
+              Selected backup: <strong>{backupName}</strong>
+            </p>
             <strong>
               {backup.vocabulary.length.toLocaleString()} words + complete learning history
             </strong>
@@ -189,7 +216,7 @@ export function DataTools() {
                   });
                   setBackup(null);
                   setConfirmation('');
-                  invalidate();
+                  invalidate(true);
                   notify(
                     'Recovery complete. Your saved collection and learning history are restored.',
                   );
@@ -197,6 +224,19 @@ export function DataTools() {
               }
             >
               Restore this snapshot
+            </button>
+            <button
+              type="button"
+              className="button secondary"
+              disabled={!!busy}
+              onClick={() => {
+                setBackup(null);
+                setConfirmation('');
+                setBackupName('');
+                chooseRecovery.current?.focus();
+              }}
+            >
+              Cancel restore
             </button>
           </div>
         )}
