@@ -79,3 +79,5 @@ docker-backup
 local-data
 .env*
 !.env.example
+
+.next-*

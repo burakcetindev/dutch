@@ -21,24 +21,43 @@ const list = (value: unknown): unknown => {
 
 /** Normalize legacy CSV headers and JSON backups through the same validated format. */
 export function parseRows(rows: unknown[]): VocabularyWord[] {
+  if (!rows.length) return [];
   const normalized = rows.map((raw, index) => {
     if (!raw || typeof raw !== 'object')
       throw new ValidationError(`Row ${index + 1} must be an object.`);
     const r = raw as Record<string, any>;
     const get = (...keys: string[]) =>
       keys.map((k) => r[k]).find((v) => v !== undefined && v !== null && v !== '');
+    const object = (value: unknown) => (typeof value === 'string' ? JSON.parse(value) : value);
+    const boolean = (value: unknown) => (typeof value === 'boolean' ? value : value === 'true');
     const level = String(get('level', 'Level') || 'A1-A2')
       .trim()
       .toUpperCase()
       .replace(/^([ABC][12])\s+([ABC][12])$/, '$1-$2');
-    if (!levels.includes(level as any))
+    const normalizedLevel = level === 'UNASSESSED' ? 'unassessed' : level;
+    if (!levels.includes(normalizedLevel as any))
       throw new ValidationError(`Row ${index + 1}: invalid CEFR level ${level}.`);
     return {
       id: get('id', 'ID'),
       dutch: get('dutch', 'Dutch', 'Dutch Word'),
       english: get('english', 'English', 'English Translation'),
       pos: get('pos', 'POS', 'Part of Speech', 'Grammar Note') || '',
-      level,
+      forms: object(get('forms', 'Forms')),
+      audio: object(get('audio', 'Audio')),
+      article: get('article', 'Article'),
+      meanings: list(get('meanings', 'Meanings')),
+      source: object(get('source', 'Source')),
+      frequencyRank: get('frequencyRank', 'Frequency Rank')
+        ? Number(get('frequencyRank', 'Frequency Rank'))
+        : undefined,
+      packId: get('packId', 'Pack ID'),
+      ...(get('starred', 'Starred') !== undefined
+        ? { starred: boolean(get('starred', 'Starred')) }
+        : {}),
+      ...(get('suspended', 'Suspended') !== undefined
+        ? { suspended: boolean(get('suspended', 'Suspended')) }
+        : {}),
+      level: normalizedLevel,
       categories: list(get('categories', 'Categories', 'Category')),
       functions: list(get('functions', 'Functions')),
       contexts: list(get('contexts', 'Contexts')),
@@ -61,6 +80,7 @@ export function parseRows(rows: unknown[]): VocabularyWord[] {
       },
       progress: get('progress', 'Progress') || 'new',
       notes: get('notes', 'Notes') || '',
+      fsrsCard: object(get('fsrsCard', 'Scheduler State')),
       createdAt: get('createdAt', 'created_at', 'Created At'),
       lastReviewed: get('lastReviewed', 'last_reviewed', 'Last Reviewed'),
       nextReview: get('nextReview', 'next_review', 'Next Review'),
@@ -74,14 +94,24 @@ export function parseRows(rows: unknown[]): VocabularyWord[] {
 /** Parse RFC 4180 CSV, including quoted commas, escaped quotes, BOMs, and newlines. */
 export function parseCSV(content: string): VocabularyWord[] {
   try {
+    const rows: Record<string, string>[] = parse(content, {
+      columns: true,
+      bom: true,
+      skip_empty_lines: true,
+      max_record_size: 1000000,
+      trim: true,
+    });
     return parseRows(
-      parse(content, {
-        columns: true,
-        bom: true,
-        skip_empty_lines: true,
-        max_record_size: 1000000,
-        trim: true,
-      }),
+      rows.map((row) =>
+        row['Export Format'] === 'dutch-vocab-v2'
+          ? Object.fromEntries(
+              Object.entries(row).map(([key, value]) => [
+                key,
+                /^'[=+\-@\t\r']/.test(value) ? value.slice(1) : value,
+              ]),
+            )
+          : row,
+      ),
     );
   } catch (error) {
     throw new ValidationError(error instanceof Error ? error.message : 'Invalid CSV.');
@@ -127,8 +157,23 @@ export function vocabularyCSV(words: VocabularyWord[]): string {
     'Next Review',
     'Interval Days',
     'Review Count',
+    'Article',
+    'Meanings',
+    'Source',
+    'Frequency Rank',
+    'Pack ID',
+    'Starred',
+    'Suspended',
+    'Forms',
+    'Audio',
+    'Scheduler State',
+    'Export Format',
   ];
-  const quote = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const quote = (v: unknown) => {
+    const raw = String(v ?? '');
+    const safe = /^[=+\-@\t\r']/.test(raw) ? `'${raw}` : raw;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
   const rows = words.map((w) => [
     w.id,
     w.dutch,
@@ -152,6 +197,17 @@ export function vocabularyCSV(words: VocabularyWord[]): string {
     w.nextReview,
     w.intervalDays || 0,
     w.reviewCount || 0,
+    w.article,
+    JSON.stringify(w.meanings || []),
+    w.source ? JSON.stringify(w.source) : '',
+    w.frequencyRank,
+    w.packId,
+    w.starred === undefined ? '' : w.starred,
+    w.suspended === undefined ? '' : w.suspended,
+    w.forms ? JSON.stringify(w.forms) : '',
+    w.audio ? JSON.stringify(w.audio) : '',
+    w.fsrsCard ? JSON.stringify(w.fsrsCard) : '',
+    'dutch-vocab-v2',
   ]);
   return '\uFEFF' + [headers, ...rows].map((row) => row.map(quote).join(',')).join('\r\n');
 }

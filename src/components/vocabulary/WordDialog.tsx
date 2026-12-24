@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { VocabularyWord } from '@/types/vocabulary';
+import { articleFor, levelLabel } from '@/lib/learning/labels';
 import { levels } from '@/lib/validation';
 import { useVocabulary } from '../VocabularyProvider';
 
@@ -22,9 +23,11 @@ export function WordDialog({ word, onClose }: { word?: VocabularyWord; onClose: 
     const data = new FormData(event.currentTarget);
     const value = (name: string) => String(data.get(name) || '').trim();
     const updates = {
+      article: (value('article') || null) as VocabularyWord['article'],
+      forms: { ...(word?.forms || {}), plural: value('plural') },
       dutch: value('dutch'),
       english: value('english'),
-      pos: value('pos'),
+      pos: value('pos').replace(/^(noun)[ ,·]+(?:de|het)(?= |$|,)/i, '$1'),
       level: value('level') as VocabularyWord['level'],
       categories: value('categories')
         .split(',')
@@ -42,7 +45,7 @@ export function WordDialog({ word, onClose }: { word?: VocabularyWord; onClose: 
     setSaving(true);
     setError('');
     try {
-      if (word) await update(word.id, updates);
+      if (word) await update(word.id, updates, word.updatedAt);
       else
         await importWords([{ ...updates, id: crypto.randomUUID(), progress: 'new', practice: [] }]);
       onClose();
@@ -95,16 +98,18 @@ export function WordDialog({ word, onClose }: { word?: VocabularyWord; onClose: 
             <input
               name="english"
               required
-              maxLength={255}
+              maxLength={512}
               defaultValue={word?.english}
               placeholder="the bicycle"
             />
           </label>
           <label>
             Learning level
-            <select name="level" defaultValue={word?.level || 'A1-A2'}>
+            <select name="level" defaultValue={word?.level || 'unassessed'}>
               {levels.map((l) => (
-                <option key={l}>{l}</option>
+                <option key={l} value={l}>
+                  {levelLabel(l)}
+                </option>
               ))}
             </select>
           </label>
@@ -115,6 +120,24 @@ export function WordDialog({ word, onClose }: { word?: VocabularyWord; onClose: 
               maxLength={100}
               defaultValue={word?.pos}
               placeholder="noun, verb, adjective…"
+            />
+          </label>
+          <label>
+            Noun article
+            <select name="article" defaultValue={word ? articleFor(word) || '' : ''}>
+              <option value="">Unknown / not a noun</option>
+              <option value="de">de</option>
+              <option value="het">het</option>
+              <option value="de/het">de / het (depends on meaning)</option>
+            </select>
+          </label>
+          <label>
+            Plural
+            <input
+              name="plural"
+              maxLength={255}
+              defaultValue={word?.forms?.plural}
+              placeholder="e.g. fietsen"
             />
           </label>
         </div>

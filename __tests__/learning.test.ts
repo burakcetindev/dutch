@@ -11,6 +11,19 @@ const word: VocabularyWord = {
   dutch: 'fiets',
   english: 'bicycle',
   pos: 'noun · de',
+  article: 'de',
+  meanings: ['bicycle', 'bike'],
+  frequencyRank: 321,
+  packId: 'test-pack',
+  starred: true,
+  suspended: false,
+  forms: { plural: 'fietsen', ipa: '/fits/' },
+  source: {
+    id: 'test',
+    url: 'https://en.wiktionary.org/wiki/fiets#Dutch',
+    license: 'CC-BY-SA-4.0',
+    attribution: 'Wiktionary contributors',
+  },
   level: 'A1',
   progress: 'learning',
   categories: ['Travel, locally', 'Quote "test"'],
@@ -146,4 +159,18 @@ test('topic navigation combines legacy casing and safely counts special category
   expect(calculateStats(words).byCategory['__proto__']).toBe(1);
   expect(getFilterOptions(words).categories).toEqual(['Daily life', '__proto__'].sort());
   expect(filterVocabulary(words, { category: 'DAILY LIFE' })).toHaveLength(2);
+});
+
+test('CSV exports neutralize spreadsheet formulas and restore original values', () => {
+  for (const note of [
+    '=HYPERLINK("https://example.com")',
+    '+SUM(1,2)',
+    '-1+1',
+    '@SUM(1,2)',
+    "'=already quoted",
+  ]) {
+    const exported = vocabularyCSV([{ ...word, notes: note }]);
+    expect(exported).not.toContain('"=HYPERLINK');
+    expect(parseCSV(exported)[0].notes).toBe(note);
+  }
 });

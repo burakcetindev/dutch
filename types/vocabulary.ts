@@ -1,6 +1,7 @@
 // Data types for Dutch vocabulary app
 
-export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'A1-A2' | 'B1-B2' | 'C1-C2';
+export type CEFRLevel =
+  'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2' | 'A1-A2' | 'B1-B2' | 'C1-C2' | 'unassessed';
 
 export type ProgressStatus = 'new' | 'learning' | 'mastered';
 
@@ -9,6 +10,16 @@ export interface VocabularyWord {
   dutch: string;
   english: string;
   pos: string; // part of speech
+  article?: 'de' | 'het' | 'de/het';
+  meanings?: string[];
+  audio?: { url: string; sourceUrl: string; license: string; attribution: string };
+  forms?: { plural?: string; pastParticiple?: string; ipa?: string };
+  source?: { id: string; url: string; license: string; attribution: string };
+  frequencyRank?: number;
+  packId?: string;
+  starred?: boolean;
+  suspended?: boolean;
+  fsrsCard?: Record<string, unknown>;
   level: CEFRLevel;
   categories: string[];
   functions?: string[];

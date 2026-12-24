@@ -33,6 +33,7 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-dutch_user}:${POSTGRES_PASSWORD:-dutch_password}@db:5432/${POSTGRES_DB:-dutch_vocabulary}
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: 1
+      AUTO_INSTALL_CATALOG: "true"
       BACKUP_DIR: /app/input
       BACKUP_MIRROR_DIR: /app/docker-backup
     volumes:

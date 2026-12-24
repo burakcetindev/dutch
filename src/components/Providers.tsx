@@ -1,19 +1,33 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, LayoutDashboard, Layers, Moon, Sun, ArrowUpRight, Info } from 'lucide-react';
+import {
+  BookOpen,
+  LayoutDashboard,
+  Gamepad2,
+  Moon,
+  Sun,
+  Boxes,
+  ChartNoAxesCombined,
+  Settings2,
+  Flame,
+  Sparkles,
+} from 'lucide-react';
 import { ThemeProvider, useTheme } from './ThemeProvider';
 import { VocabularyProvider, useVocabulary } from './VocabularyProvider';
-
+import { XPBar } from './game/XPBar';
+const links = [
+  { href: '/', label: 'Adventure', icon: LayoutDashboard },
+  { href: '/practice', label: 'Play & learn', icon: Gamepad2 },
+  { href: '/vocabulary', label: 'Word library', icon: BookOpen },
+  { href: '/packs', label: 'Discover', icon: Boxes },
+  { href: '/progress', label: 'Your progress', icon: ChartNoAxesCombined },
+  { href: '/settings', label: 'Settings', icon: Settings2 },
+];
 function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { theme, toggleTheme } = useTheme();
-  const { error, notice, reload, loading, pending } = useVocabulary();
-  const links = [
-    { href: '/', label: 'Overview', icon: LayoutDashboard },
-    { href: '/vocabulary', label: 'Word library', icon: BookOpen },
-    { href: '/practice', label: 'Practice', icon: Layers },
-  ];
+  const { overview, error, notice, reload, loading, pending } = useVocabulary();
   return (
     <div className="app-shell">
       <a className="skip-link" href="#content">
@@ -22,13 +36,13 @@ function Shell({ children }: { children: React.ReactNode }) {
       <aside className="sidebar">
         <Link href="/" className="brand">
           <span className="brand-mark">
-            nl<span>.</span>
+            <Sparkles size={25} />
           </span>
           <span>
-            Dutch<span className="brand-subtitle">A little, every day.</span>
+            Woord<span className="brand-subtitle">YOUR DUTCH ADVENTURE</span>
           </span>
         </Link>
-        <div className="nav-caption">YOUR LEARNING SPACE</div>
+        <span className="nav-caption">A LITTLE PLAY. A LOT OF PROGRESS.</span>
         <nav aria-label="Main navigation">
           {links.map(({ href, label, icon: Icon }) => (
             <Link
@@ -38,58 +52,71 @@ function Shell({ children }: { children: React.ReactNode }) {
               aria-current={pathname === href ? 'page' : undefined}
             >
               <Icon size={19} />
-              {label}
+              <span>{label}</span>
+              {href === '/practice' && !!overview?.collection.due && (
+                <span className="nav-count">{overview.collection.due}</span>
+              )}
             </Link>
           ))}
         </nav>
-        <div className="sidebar-note">
-          <span className="eyebrow">KLEINE STAPPEN</span>
-          <p>
-            Small steps.
-            <br />
-            Lasting progress.
-          </p>
-          <span>Make room for a few new words.</span>
-          <Link href="/practice">
-            Let’s practice <ArrowUpRight size={16} />
-          </Link>
-        </div>
+        <div className="sidebar-level">{overview && <XPBar game={overview.game} />}</div>
         <div className="sidebar-bottom">
           <Link href="/about" className="quiet-link">
-            <Info size={16} /> About & sources
+            About & vocabulary sources
           </Link>
           <button className="quiet-link" onClick={toggleTheme}>
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}{' '}
-            {theme === 'dark' ? 'Light appearance' : 'Dark appearance'}
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            <span>{theme === 'dark' ? 'Light appearance' : 'Dark appearance'}</span>
           </button>
-          <span className="creator">Made by Burak Cetin</span>
+          <span className="local-label">
+            <span />
+            Saved on your computer
+          </span>
         </div>
       </aside>
       <div className="workspace">
         <header className="topbar">
-          <span>Your Dutch, one word at a time.</span>
-          <span className="connection">
-            <span />
-            Personal learning space
+          <span className="topbar-greeting">
+            Small steps. <strong>Big word energy.</strong>
           </span>
+          <div className="topbar-pills">
+            <Link href="/progress" className="streak-pill">
+              <Flame size={16} />
+              {overview?.game.streak || 0}
+              <span>day streak</span>
+            </Link>
+            {overview && (
+              <div className="header-xp">
+                <XPBar game={overview.game} compact />
+              </div>
+            )}
+            <button
+              className="mobile-theme icon-button"
+              aria-label="Toggle appearance"
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </div>
         </header>
         <main id="content" className="content" tabIndex={-1}>
           {error && (
             <div role="alert" className="message error">
               <span>{error}</span>
-              <button disabled={loading || pending.size > 0} onClick={() => void reload()}>
+              <button disabled={loading || pending.size > 0} onClick={reload}>
                 Retry / refresh
               </button>
             </div>
           )}
-          <div aria-live="polite" className={notice ? 'message success' : 'sr-only'}>
-            {notice}
+          <div aria-live="polite" className={notice ? 'toast-message' : 'sr-only'}>
+            {notice && <Sparkles size={17} />}
+            <span>{notice}</span>
           </div>
           {children}
         </main>
         <footer className="page-footer">
           <span>Rustig aan. Je komt er wel.</span>
-          <span>Take your time. You’ll get there.</span>
+          <span>A little more Dutch, every day.</span>
         </footer>
       </div>
     </div>

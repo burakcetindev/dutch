@@ -6,6 +6,7 @@ export default defineConfig([
   ...nextTs,
   globalIgnores([
     '.next/**',
+    '.next-*/**',
     '.next-e2e/**',
     '.next-test/**',
     'node_modules/**',

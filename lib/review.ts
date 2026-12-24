@@ -1,3 +1,4 @@
+import { wordLabel } from './learning/labels';
 import { VocabularyWord } from '@/types/vocabulary';
 
 export type ReviewRating = 'again' | 'good' | 'easy';
@@ -39,6 +40,5 @@ export function reviewQueue(words: VocabularyWord[], now = Date.now(), limit = 2
 
 /** Include an explicitly annotated noun article without guessing from its spelling. */
 export function displayDutch(word: Pick<VocabularyWord, 'dutch' | 'pos'>): string {
-  const article = word.pos?.match(/^noun\s*(?:·|,)\s*(de|het)\b/)?.[1];
-  return article && !/^(de|het) /i.test(word.dutch) ? `${article} ${word.dutch}` : word.dutch;
+  return wordLabel(word);
 }

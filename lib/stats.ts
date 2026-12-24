@@ -19,6 +19,7 @@ export function calculateStats(vocabulary: VocabularyWord[]): VocabularyStats {
       'A1-A2': 0,
       'B1-B2': 0,
       'C1-C2': 0,
+      unassessed: 0,
     },
     byCategory: Object.create(null),
   };

@@ -5,11 +5,20 @@ import { VocabularyWord } from '@/types/vocabulary';
 import { vocabularyCSV } from './import-export';
 
 /** Publish complete backups atomically. Keep previous snapshots for recovery. */
-export async function createBackup(words: VocabularyWord[], directories: string[]) {
+export async function createBackup(
+  words: VocabularyWord[],
+  directories: string[],
+  learning?: Record<string, unknown>,
+) {
   const stamp = `${new Date().toISOString().replace(/[:.]/g, '-')}_${randomUUID().slice(0, 8)}`;
   const payloads = {
     [`vocabulary_backup_${stamp}.json`]: JSON.stringify(
-      { version: 1, exportedAt: new Date().toISOString(), vocabulary: words },
+      {
+        version: learning ? 2 : 1,
+        ...(learning ? { learning } : {}),
+        exportedAt: new Date().toISOString(),
+        vocabulary: words,
+      },
       null,
       2,
     ),

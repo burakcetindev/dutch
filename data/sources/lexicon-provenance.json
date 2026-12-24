@@ -1,0 +1,48 @@
+{
+  "dictionary": {
+    "url": "https://kaikki.org/dictionary/Dutch/kaikki.org-dictionary-Dutch.jsonl",
+    "dump": "2026-10-01",
+    "extraction": "2026-10-30",
+    "sha256": "6e3335a4bcf9739cae0a7490beb1f31d8e8dcec61475fc701a6cfe63cdd65438"
+  },
+  "frequency": {
+    "url": "https://github.com/leukeleu/dutch-words",
+    "revision": "f6dd646623bf21037504c23aca37f38f261ac2a2",
+    "attribution": "University of Leipzig / Leipzig Corpora Collection; distributed by Leukeleu",
+    "license": "CC-BY-4.0",
+    "sha256": "32db5766541631d85b56f364cff60356dc6d896102ff3065ea1353bc8cfba712"
+  },
+  "adaptation": "Frequency-selected lemmas, selected modern senses, structured articles and inflections; quotations excluded. Editorial topic labels are supplied separately; licensed human recordings have per-file attribution in public/audio/manifest.json.",
+  "manifest": {
+    "id": "lexicon",
+    "version": "2026-10-01.2",
+    "title": "Everyday Dutch lexicon",
+    "count": 4000,
+    "withExamples": 1090,
+    "withArticles": 2285,
+    "files": [
+      "words-01.json",
+      "words-02.json",
+      "words-03.json",
+      "words-04.json",
+      "words-05.json",
+      "words-06.json",
+      "words-07.json",
+      "words-08.json",
+      "words-09.json",
+      "words-10.json",
+      "words-11.json",
+      "words-12.json",
+      "words-13.json",
+      "words-14.json",
+      "words-15.json",
+      "words-16.json"
+    ],
+    "license": "CC-BY-SA-4.0",
+    "source": {
+      "id": "wiktionary-20261001",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "English Wiktionary contributors, extracted by Kaikki.org / Wiktextract. Selected senses and formatting adapted for this app."
+    }
+  }
+}

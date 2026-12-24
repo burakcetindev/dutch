@@ -1,104 +1,97 @@
 'use client';
-
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { VocabularyWord } from '@/types/vocabulary';
-import { ReviewRating } from '@/lib/review';
+import { LearningOverview } from '@/types/learning';
+import { requestJSON, useRemote } from '@/src/hooks/useRemote';
+export { requestJSON } from '@/src/hooks/useRemote';
 
-/** Read JSON and reject HTTP failures before updating visible state. */
-export async function requestJSON(url: string, init?: RequestInit) {
-  const response = await fetch(url, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-    cache: 'no-store',
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok)
-    throw new Error(data.error || `Request failed (${response.status}). Please try again.`);
-  return data;
-}
-
-interface VocabularyContextValue {
-  words: VocabularyWord[];
+interface LearningContext {
+  overview?: LearningOverview;
+  confirmedWord: (word: VocabularyWord) => VocabularyWord;
   loading: boolean;
   error: string;
   notice: string;
+  revision: number;
   pending: Set<string>;
-  reload: () => Promise<void>;
-  update: (id: string, updates: Partial<VocabularyWord>) => Promise<void>;
-  remove: (id: string) => Promise<void>;
-  review: (id: string, rating: ReviewRating, requestId: string) => Promise<void>;
-  importWords: (words: VocabularyWord[]) => Promise<void>;
+  reload: () => void;
+  invalidate: () => void;
   notify: (message: string) => void;
+  update: (
+    id: string,
+    updates: Partial<VocabularyWord>,
+    expectedUpdatedAt?: string,
+  ) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+  importWords: (words: VocabularyWord[]) => Promise<void>;
 }
-const VocabularyContext = createContext<VocabularyContextValue | null>(null);
+const Context = createContext<LearningContext | null>(null);
 
-/** Share one loaded collection across navigation; commit mutations only after confirmation. */
+/** Load a small dashboard summary; individual screens fetch bounded pages or a single session. */
 export function VocabularyProvider({ children }: { children: React.ReactNode }) {
-  const [words, setWords] = useState<VocabularyWord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [revision, setRevision] = useState(0);
+  const [confirmed, setConfirmed] = useState(new Map<string, VocabularyWord>());
+  const confirmedWord = (word: VocabularyWord) => {
+    const saved = confirmed.get(word.id);
+    return saved && Date.parse(saved.updatedAt || '') > Date.parse(word.updatedAt || '')
+      ? saved
+      : word;
+  };
   const [notice, notify] = useState('');
+  const [error, setError] = useState('');
   const [pending, setPending] = useState(new Set<string>());
   const locks = useRef(new Set<string>());
-  const wordsRef = useRef(words);
-  wordsRef.current = words;
-  const generation = useRef(0);
-
-  const reload = useCallback(async () => {
-    const current = ++generation.current;
-    setLoading(true);
+  const remote = useRemote<LearningOverview>('/api/learning', revision);
+  const invalidate = useCallback(() => setRevision((value) => value + 1), []);
+  const reload = useCallback(() => {
     setError('');
-    try {
-      const data = await requestJSON('/api/vocabulary-db');
-      if (current === generation.current) setWords(data.vocabulary);
-    } catch (e) {
-      if (current === generation.current)
-        setError(e instanceof Error ? e.message : 'Unable to load vocabulary.');
-    } finally {
-      if (current === generation.current) setLoading(false);
-    }
-  }, []);
-  useEffect(() => {
-    const activeGeneration = generation;
-    void reload();
-    return () => {
-      activeGeneration.current++;
-    };
-  }, [reload]);
+    invalidate();
+  }, [invalidate]);
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => notify(''), 6000);
+    const timer = setTimeout(() => notify(''), 5000);
     return () => clearTimeout(timer);
   }, [notice]);
-
-  const mutate = useCallback(async (key: string, work: () => Promise<void>) => {
-    if (locks.current.has(key)) throw new Error('A save is already in progress.');
-    locks.current.add(key);
-    setPending(new Set(locks.current));
-    setError('');
-    // Discard any older refresh response that could overwrite this mutation.
-    generation.current++;
-    try {
-      await work();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Save failed.');
-      throw e;
-    } finally {
-      locks.current.delete(key);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible' && !locks.current.size) invalidate();
+    }, 60000);
+    return () => clearInterval(timer);
+  }, [invalidate]);
+  const mutate = useCallback(
+    async (key: string, work: () => Promise<void>) => {
+      if (locks.current.has(key)) throw new Error('A save is already in progress.');
+      locks.current.add(key);
       setPending(new Set(locks.current));
-      setLoading(false);
-    }
-  }, []);
-
+      setError('');
+      try {
+        await work();
+        invalidate();
+      } catch (failure) {
+        setError(failure instanceof Error ? failure.message : 'Unable to save.');
+        throw failure;
+      } finally {
+        locks.current.delete(key);
+        setPending(new Set(locks.current));
+      }
+    },
+    [invalidate],
+  );
   const update = useCallback(
-    (id: string, updates: Partial<VocabularyWord>) =>
+    (id: string, updates: Partial<VocabularyWord>, expectedUpdatedAt?: string) =>
       mutate(id, async () => {
-        const expectedUpdatedAt = wordsRef.current.find((w) => w.id === id)?.updatedAt;
-        const data = await requestJSON('/api/vocabulary-db', {
+        const { word } = await requestJSON('/api/vocabulary-db', {
           method: 'PUT',
           body: JSON.stringify({ id, updates, expectedUpdatedAt }),
         });
-        setWords((current) => current.map((w) => (w.id === id ? data.word : w)));
+        // Render the server-confirmed record before unlocking the next edit.
+        // Waiting for a background page fetch leaves a stale optimistic-lock version.
+        setConfirmed((current) => {
+          const next = new Map(current);
+          next.delete(id);
+          next.set(id, word);
+          if (next.size > 48) next.delete(next.keys().next().value!);
+          return next;
+        });
         notify('Changes saved.');
       }),
     [mutate],
@@ -107,59 +100,47 @@ export function VocabularyProvider({ children }: { children: React.ReactNode }) 
     (id: string) =>
       mutate(id, async () => {
         await requestJSON(`/api/vocabulary-db?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
-        setWords((current) => current.filter((w) => w.id !== id));
-        notify('Word deleted.');
-      }),
-    [mutate],
-  );
-  const review = useCallback(
-    (id: string, rating: ReviewRating, requestId: string) =>
-      mutate(id, async () => {
-        const data = await requestJSON('/api/review', {
-          method: 'POST',
-          body: JSON.stringify({ id, rating, requestId }),
-        });
-        setWords((current) => current.map((w) => (w.id === id ? data.word : w)));
+        notify('Word removed. Your learning activity is kept.');
       }),
     [mutate],
   );
   const importWords = useCallback(
-    (incoming: VocabularyWord[]) =>
+    (words: VocabularyWord[]) =>
       mutate('import', async () => {
         const result = await requestJSON('/api/vocabulary-db', {
           method: 'POST',
-          body: JSON.stringify({ words: incoming }),
+          body: JSON.stringify({ words }),
         });
-        await reload();
         notify(
           `${result.inserted} added · ${result.updated} enriched · ${result.skipped} already up to date.`,
         );
       }),
-    [mutate, reload],
+    [mutate],
   );
-
   return (
-    <VocabularyContext.Provider
+    <Context.Provider
       value={{
-        words,
-        loading,
-        error,
+        overview: remote.data,
+        confirmedWord,
+        loading: remote.loading,
+        error: error || remote.error,
         notice,
         pending,
+        revision,
         reload,
+        invalidate,
         update,
         remove,
-        review,
         importWords,
         notify,
       }}
     >
       {children}
-    </VocabularyContext.Provider>
+    </Context.Provider>
   );
 }
 export function useVocabulary() {
-  const value = useContext(VocabularyContext);
+  const value = useContext(Context);
   if (!value) throw new Error('VocabularyProvider is required.');
   return value;
 }

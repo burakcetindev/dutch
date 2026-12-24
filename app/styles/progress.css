@@ -1,0 +1,230 @@
+.session-complete {
+  max-width: 850px;
+  margin: 25px auto;
+  text-align: center;
+  padding: 40px 30px;
+}
+.summary-mascot {
+  height: 150px;
+  width: 200px;
+  position: relative;
+  margin: 0 auto 18px;
+  border-radius: 70px;
+  background: var(--violet-soft);
+}
+.summary-mascot .mascot-scene {
+  width: 100%;
+  height: 180px;
+  bottom: 0;
+  right: 0;
+}
+.summary-mascot .fox-mascot {
+  height: 170px;
+  margin: 0;
+}
+.summary-mascot .mascot-word {
+  display: none;
+}
+.summary-mascot .scene-star {
+  color: var(--amber-ink);
+}
+.session-complete h2 {
+  font-size: 30px;
+  margin: 10px 0 13px;
+}
+.session-complete > p {
+  color: var(--muted);
+  font-size: 12px;
+  max-width: 580px;
+  margin: 0 auto;
+}
+.session-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 570px;
+  gap: 20px;
+  margin: 29px auto;
+}
+.session-results > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px 10px;
+}
+.session-results strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 13px;
+  font-weight: 750;
+}
+.session-results small {
+  display: block;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.session-complete > .summary-note {
+  font-size: 10px;
+  margin: 15px auto 24px;
+}
+.summary-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.session-complete > .text-link {
+  margin-top: 24px;
+}
+.progress-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 35px;
+  padding: 31px;
+}
+.progress-level {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  min-width: 0;
+}
+.big-level {
+  height: 100px;
+  width: 85px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, #a276df, #7441b8);
+  color: #fff;
+  border: 3px solid #c19feb;
+  box-shadow: 0 5px 0 #ddcbed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: 750;
+}
+.progress-level h2 {
+  margin: 7px 0 15px;
+  font-size: 27px;
+}
+.progress-level .xp-widget {
+  max-width: 260px;
+}
+.progress-level .xp-widget > .level-token {
+  display: none;
+}
+.progress-facts {
+  display: flex;
+  gap: 35px;
+  align-items: center;
+}
+.progress-facts > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.progress-facts svg {
+  color: var(--violet);
+  margin-bottom: 9px;
+}
+.progress-facts strong {
+  font-size: 25px;
+  font-weight: 750;
+}
+.progress-facts span {
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.progress-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 23px;
+  margin: 25px 0 35px;
+}
+.progress-totals h2 {
+  margin: 8px 0 19px;
+  font-size: 21px;
+  max-width: 380px;
+}
+.progress-totals > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  font-size: 11px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.progress-totals > div > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+}
+.progress-totals > div svg {
+  color: var(--violet);
+}
+.progress-totals > div strong {
+  font-size: 18px;
+}
+.progress-totals > .muted {
+  font-size: 9px;
+  margin-top: 14px;
+  line-height: 1.8;
+}
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.achievement-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  padding: 23px 19px;
+  background: var(--surface);
+  min-width: 0;
+}
+.achievement-icon {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  width: 60px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  color: var(--muted);
+  background: var(--soft);
+}
+.achievement-card h3 {
+  font-size: 13px;
+}
+.achievement-card p {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.8;
+  margin-top: 7px;
+}
+.achievement-card small {
+  font-size: 8px;
+  color: var(--muted);
+  display: block;
+  margin-top: 9px;
+}
+.achievement-card.earned {
+  border-style: solid;
+  border-color: #d6b77d;
+  background: color-mix(in srgb, var(--amber) 35%, var(--surface));
+}
+.earned .achievement-icon {
+  background: var(--amber);
+  color: var(--amber-ink);
+  border-color: #d6b77d;
+  box-shadow: 0 4px 0 #d5bd8b55;
+}

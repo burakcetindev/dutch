@@ -18,7 +18,9 @@
     "db:audit": "tsx scripts/audit-data.ts",
     "test:e2e": "playwright test",
     "format": "prettier --write app src lib types __tests__ e2e *.mjs *.ts *.js *.json scripts/*.cjs scripts/*.ts",
-    "check:privacy": "node scripts/check-private-files.cjs"
+    "check:privacy": "node scripts/check-private-files.cjs",
+    "db:catalog": "tsx scripts/install-catalog.ts",
+    "check:structure": "node scripts/check-structure.cjs"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",
@@ -28,7 +30,8 @@
     "pg": "^8.18.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "read-excel-file": "^9.3.32"
+    "read-excel-file": "^9.3.32",
+    "ts-fsrs": "^6.0.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -50,6 +53,6 @@
     "typescript": "^5.7.2"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=24.0.0"
   }
 }

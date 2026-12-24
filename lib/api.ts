@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ValidationError } from './validation';
-import { ConflictError } from './repository';
+import { ValidationError, ConflictError, ForbiddenError } from './errors';
 
 /** Restrict this personal API to loopback hosts, or one explicitly configured proxy origin. */
 export function checkAccess(request: NextRequest) {
@@ -33,11 +32,10 @@ export function checkWrite(request: NextRequest) {
 }
 
 /** Bound JSON requests before parsing, including requests without Content-Length. */
-export async function readJson(request: NextRequest) {
+export async function readJson(request: NextRequest, limit = 10 * 1024 * 1024) {
   checkWrite(request);
-  const limit = 10 * 1024 * 1024;
   if (Number(request.headers.get('content-length')) > limit)
-    throw new ValidationError('Import must be under 10 MB.');
+    throw new ValidationError(`The file must be under ${Math.floor(limit / 1024 / 1024)} MB.`);
   const reader = request.body?.getReader();
   if (!reader) throw new ValidationError('A JSON body is required.');
   const chunks: Uint8Array[] = [];
@@ -48,7 +46,7 @@ export async function readJson(request: NextRequest) {
     size += value.byteLength;
     if (size > limit) {
       await reader.cancel();
-      throw new ValidationError('Import must be under 10 MB.');
+      throw new ValidationError(`The file must be under ${Math.floor(limit / 1024 / 1024)} MB.`);
     }
     chunks.push(value);
   }
@@ -80,4 +78,3 @@ export function apiError(error: unknown) {
     { status: 500 },
   );
 }
-class ForbiddenError extends Error {}

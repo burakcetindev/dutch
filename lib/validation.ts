@@ -1,7 +1,20 @@
+import { importCardState } from './learning/card-state';
 import { CEFRLevel, VocabularyWord } from '@/types/vocabulary';
 
-export class ValidationError extends Error {}
-export const levels: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'A1-A2', 'B1-B2', 'C1-C2'];
+import { ValidationError } from './errors';
+export { ValidationError } from './errors';
+export const levels: CEFRLevel[] = [
+  'A1',
+  'A2',
+  'B1',
+  'B2',
+  'C1',
+  'C2',
+  'A1-A2',
+  'B1-B2',
+  'C1-C2',
+  'unassessed',
+];
 const statuses = ['new', 'learning', 'mastered'];
 
 /** Validate bounded text without silently truncating user data. */
@@ -41,13 +54,82 @@ export function validateUpdates(input: unknown): Partial<VocabularyWord> {
       result[key] = text(
         raw[key],
         key,
-        key === 'notes' ? 10000 : key === 'pos' ? 100 : 255,
+        key === 'notes' ? 10000 : key === 'pos' ? 100 : key === 'english' ? 512 : 255,
         key === 'dutch' || key === 'english',
       );
   }
-  for (const key of ['categories', 'functions', 'contexts', 'practice'] as const) {
+  for (const key of ['categories', 'functions', 'contexts', 'practice', 'meanings'] as const) {
     if (key in raw) result[key] = stringList(raw[key], key);
   }
+  if ('article' in raw) {
+    if (raw.article != null && !['de', 'het', 'de/het'].includes(raw.article as string))
+      throw new ValidationError('Article must be de, het, or de/het.');
+    result.article = raw.article || undefined;
+  }
+  for (const key of ['starred', 'suspended']) {
+    if (key in raw) {
+      if (typeof raw[key] !== 'boolean') throw new ValidationError(`${key} must be a boolean.`);
+      result[key] = raw[key];
+    }
+  }
+  if ('audio' in raw && raw.audio != null) {
+    const audio = raw.audio as Record<string, unknown>;
+    if (
+      typeof audio.url !== 'string' ||
+      !(
+        /^\/audio\/pronunciation-\d{4}\.ogg$/.test(audio.url) ||
+        /^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/.+\.ogg$/.test(audio.url)
+      )
+    )
+      throw new ValidationError(
+        'Audio must reference a bundled or Wikimedia Commons Ogg recording.',
+      );
+    const sourceUrl = text(audio.sourceUrl, 'Audio source', 1000, true);
+    if (!sourceUrl.startsWith('https://commons.wikimedia.org/'))
+      throw new ValidationError('Pronunciation source must be Wikimedia Commons.');
+    result.audio = {
+      url: audio.url,
+      sourceUrl,
+      license: text(audio.license, 'Audio license', 100, true),
+      attribution: text(audio.attribution, 'Audio attribution', 500, true),
+    };
+  }
+  if ('forms' in raw && raw.forms != null) {
+    if (typeof raw.forms !== 'object' || Array.isArray(raw.forms))
+      throw new ValidationError('Forms must be an object.');
+    const forms = raw.forms as Record<string, unknown>;
+    result.forms = Object.fromEntries(
+      ['plural', 'pastParticiple', 'ipa']
+        .filter((key) => forms[key] !== undefined)
+        .map((key) => [key, text(forms[key], key, 200)]),
+    );
+  }
+  if ('source' in raw && raw.source != null) {
+    const source = raw.source as Record<string, unknown>;
+    const url = text(source.url, 'Source URL', 1000, true);
+    try {
+      if (new URL(url).protocol !== 'https:') throw new Error();
+    } catch {
+      throw new ValidationError('Source URL must use HTTPS.');
+    }
+    result.source = {
+      id: text(source.id, 'Source ID', 100, true),
+      url,
+      license: text(source.license, 'License', 100, true),
+      attribution: text(source.attribution, 'Attribution', 500, true),
+    };
+  }
+  if ('frequencyRank' in raw && raw.frequencyRank != null) {
+    if (
+      typeof raw.frequencyRank !== 'number' ||
+      !Number.isInteger(raw.frequencyRank) ||
+      raw.frequencyRank < 1 ||
+      raw.frequencyRank > 1000000
+    )
+      throw new ValidationError('Invalid frequency rank.');
+    result.frequencyRank = raw.frequencyRank;
+  }
+  if ('packId' in raw) result.packId = text(raw.packId, 'Pack ID', 100) || undefined;
   if ('level' in raw) {
     if (!levels.includes(raw.level as CEFRLevel))
       throw new ValidationError('Choose a valid CEFR level.');
@@ -95,7 +177,7 @@ export function validateWords(input: unknown): VocabularyWord[] {
     const word = {
       ...updates,
       dutch: text(raw.dutch, `Word ${index + 1}: Dutch`, 255, true),
-      english: text(raw.english, `Word ${index + 1}: English`, 255, true),
+      english: text(raw.english, `Word ${index + 1}: English`, 512, true),
     };
     return {
       ...word,
@@ -109,6 +191,7 @@ export function validateWords(input: unknown): VocabularyWord[] {
       createdAt: validDate(raw.createdAt),
       lastReviewed: validDate(raw.lastReviewed),
       nextReview: validDate(raw.nextReview),
+      fsrsCard: importCardState(raw.fsrsCard),
       reviewCount: validInteger(raw.reviewCount),
       intervalDays: validInteger(raw.intervalDays),
     };

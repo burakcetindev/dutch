@@ -20,7 +20,7 @@ test('overview, navigation, URL filters, pagination, and browser back work', asy
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Make Dutch/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Your next Dutch adventure/ })).toBeVisible();
   await page.getByRole('link', { name: 'Word library', exact: true }).click();
   await expect(page.locator('.word-card')).toHaveCount(24);
   await page.getByRole('button', { name: /^Next/ }).click();
@@ -32,7 +32,7 @@ test('overview, navigation, URL filters, pagination, and browser back work', asy
   await expect(page).toHaveURL(/search=fiets/);
   await expect(page.locator('.word-card').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'de fiets', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Overview', exact: true }).click();
+  await page.getByRole('link', { name: 'Adventure', exact: true }).click();
   await expect(page).toHaveURL('http://127.0.0.1:3001/');
   await page.goBack();
   await expect(page.getByRole('searchbox', { name: 'Search vocabulary' })).toHaveValue('fiets');
@@ -78,7 +78,7 @@ test('add, edit, notes, practice sentence and progress persist after reload', as
   await card.getByRole('button', { name: 'Save sentence' }).click();
   await expect(card.getByText('Een verbeterde eigen zin.')).toBeVisible();
   await card.getByLabel(`Progress for ${name}`).selectOption('mastered');
-  await expect(card.getByLabel(`Progress for ${name}`)).toBeEnabled();
+  await expect(card.getByLabel(`Progress for ${name}`)).toHaveValue('mastered');
   await page.reload();
   await expect(card.getByText('edited meaning', { exact: true })).toBeVisible();
   await expect(card.getByLabel(`Progress for ${name}`)).toHaveValue('mastered');
@@ -111,7 +111,7 @@ test('a rejected duplicate edit keeps the form and unsaved content available', a
   await dialog.getByRole('button', { name: 'Save word' }).click();
   await expect(dialog.getByRole('alert')).toContainText('already exists');
   await expect(dialog.getByLabel(/Dutch word/)).toHaveValue('fiets');
-  await expect(page.locator('.word-title h2')).toHaveText(name);
+  await expect(page.locator('.word-card h2[lang]')).toHaveText(name);
 });
 
 test('active recall hides the answer and schedules an idempotent review', async ({
@@ -133,26 +133,28 @@ test('active recall hides the answer and schedules an idempotent review', async 
   });
   expect(response.ok()).toBe(true);
   await page.goto('/practice');
-  await page.getByRole('button', { name: 'Begin practice' }).click();
+  await page.getByRole('button', { name: /Memory cards/ }).click();
+  await page.getByRole('button', { name: 'Begin adventure' }).click();
   await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   await expect(page.getByText('hidden translation', { exact: true })).not.toBeVisible();
-  await page.getByRole('button', { name: /Show answer/ }).click();
+  await page.getByRole('button', { name: /Reveal answer/ }).click();
   await expect(page.getByText('hidden translation', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /2 · Got it/ }).click();
-  await expect(page.getByRole('heading', { name, exact: true })).not.toBeVisible();
+  await page.getByRole('button', { name: /3 · Got it/ }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'A little stronger' })).toBeVisible();
+  await page.getByRole('button', { name: /Next challenge|See your results/ }).click();
   const { vocabulary } = await (await request.get('/api/vocabulary-db')).json();
   expect(vocabulary.find((w: { dutch: string }) => w.dutch === name)).toMatchObject({
     reviewCount: 1,
-    intervalDays: 1,
     progress: 'learning',
   });
+  await page.getByRole('button', { name: 'End session', exact: true }).click();
 });
 
 test('imports Excel, CSV and JSON through the UI without losing punctuation', async ({
   page,
   request,
 }) => {
-  await page.goto('/');
+  await page.goto('/settings');
   await expect(page.getByRole('button', { name: /^Import vocabulary CSV/ })).toBeEnabled();
   const input = page.getByLabel('Import vocabulary file', { exact: true });
   await input.setInputFiles('__tests__/fixtures/vocabulary.xlsx');
@@ -224,12 +226,21 @@ test('API rejects invalid writes, stale versions, and cross-site changes', async
 test('desktop and mobile pages have no overflow or serious accessibility violations', async ({
   page,
 }) => {
+  test.setTimeout(120000);
   for (const viewport of [
     { width: 1440, height: 1100 },
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
-    for (const path of ['/', '/vocabulary?search=fiets', '/practice', '/about']) {
+    for (const path of [
+      '/',
+      '/vocabulary?search=fiets',
+      '/practice',
+      '/packs',
+      '/progress',
+      '/settings',
+      '/about',
+    ]) {
       await page.goto(path);
       await expect(page.locator('.loading-panel')).toHaveCount(0);
       const overflow = await page.evaluate(() => ({
@@ -248,7 +259,7 @@ test('desktop and mobile pages have no overflow or serious accessibility violati
     }
   }
   await page.goto('/');
-  await page.getByRole('button', { name: /Dark appearance/ }).click();
+  await page.getByRole('button', { name: 'Toggle appearance' }).click();
   await expect(page.locator('html')).toHaveClass('dark');
   await page.reload();
   await expect(page.locator('html')).toHaveClass('dark');

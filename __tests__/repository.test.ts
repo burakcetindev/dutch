@@ -129,7 +129,7 @@ integration('Real PostgreSQL persistence', () => {
     await pool.query(migration);
     expect((await repository.all()).find((w) => w.id === word.id)?.pos).toBe('personal annotation');
   });
-  test('deletes only the requested word and cascading review events', async () => {
+  test('deletes only the requested word and preserves anonymous activity history', async () => {
     const word = makeWord();
     await repository.import([word, makeWord('two')]);
     await repository.review(word.id, 'good', randomUUID());

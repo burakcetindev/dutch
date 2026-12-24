@@ -1,5 +1,17 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './styles/foundation.css';
+import './styles/shell.css';
+import './styles/dashboard.css';
+import './styles/forms.css';
+import './styles/library.css';
+import './styles/study.css';
+import './styles/progress.css';
+import './styles/discover.css';
+import './styles/motion.css';
+import './styles/responsive-1.css';
+import './styles/responsive-2.css';
+import './styles/responsive-3.css';
 import { Providers } from '@/src/components/Providers';
 export const metadata: Metadata = {
   title: 'Dutch — A little, every day',

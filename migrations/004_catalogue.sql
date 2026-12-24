@@ -1,0 +1,15 @@
+ALTER TABLE vocabulary DROP CONSTRAINT IF EXISTS vocabulary_level_check;
+ALTER TABLE vocabulary ADD CONSTRAINT vocabulary_level_check CHECK (level IN ('A1','A2','B1','B2','C1','C2','A1-A2','B1-B2','C1-C2','unassessed'));
+ALTER TABLE vocabulary ALTER COLUMN english TYPE VARCHAR(512);
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS article TEXT CHECK (article IN ('de','het','de/het'));
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS meanings TEXT[] NOT NULL DEFAULT '{}';
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS source JSONB;
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS frequency_rank INTEGER CHECK (frequency_rank > 0);
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS pack_id TEXT;
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS starred BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS suspended BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS fsrs_card JSONB;
+CREATE INDEX IF NOT EXISTS idx_vocabulary_pack ON vocabulary(pack_id);
+CREATE INDEX IF NOT EXISTS idx_vocabulary_search ON vocabulary USING gin(to_tsvector('simple', dutch || ' ' || english));
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS forms JSONB;
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS audio JSONB;

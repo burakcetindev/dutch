@@ -61,3 +61,5 @@ next-env.d.ts
 .env.*
 !.env.example
 /local-data/
+
+/.next-review/

@@ -1,0 +1,358 @@
+@media (min-width: 1600px) {
+  .hero-copy {
+    padding: 38px;
+  }
+  .quest-hero,
+  .daily-goal {
+    min-height: 365px;
+  }
+  .hero-copy h2 {
+    font-size: 43px;
+  }
+  .fox-mascot {
+    max-height: 285px;
+  }
+}
+@media (max-width: 1250px) {
+  .sidebar {
+    width: 210px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .workspace {
+    margin-left: 210px;
+  }
+  .content {
+    padding: 30px;
+  }
+  .topbar {
+    padding: 0 30px;
+  }
+  .page-footer {
+    margin: 0 30px;
+  }
+  .quest-grid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr);
+    gap: 18px;
+  }
+  .hero-copy {
+    padding: 29px 25px;
+    width: 66%;
+  }
+  .hero-copy h2 {
+    font-size: 32px;
+  }
+  .hero-copy p {
+    font-size: 11px;
+  }
+  .mascot-scene {
+    right: -17px;
+    width: 44%;
+  }
+  .mascot-word {
+    left: 12%;
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+  .stats-grid {
+    gap: 12px;
+  }
+  .stat-card {
+    gap: 10px;
+    padding: 18px 12px;
+  }
+  .stat-card .stat-icon {
+    height: 30px;
+    width: 30px;
+    border-radius: 9px;
+  }
+  .stat-card .stat-icon svg {
+    width: 17px;
+  }
+  .stat-card strong {
+    font-size: 26px;
+  }
+  .topic-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .topic-card {
+    display: grid;
+    grid-template-columns: 43px 1fr;
+    gap: 0 12px;
+    text-align: left;
+    padding: 15px;
+  }
+  .topic-icon {
+    grid-row: 1/4;
+    width: 43px;
+    height: 43px;
+    margin: 0;
+  }
+  .topic-card > strong {
+    font-size: 12px;
+  }
+  .topic-play {
+    margin-top: 9px;
+  }
+  .word-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .achievement-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .progress-facts {
+    gap: 23px;
+  }
+  .progress-level {
+    gap: 17px;
+  }
+  .discovery-banner > .soft-tag {
+    display: none;
+  }
+}
+@media (max-width: 1000px) and (min-width: 801px) {
+  .quest-grid {
+    grid-template-columns: 1fr;
+  }
+  .quest-hero {
+    min-height: 325px;
+  }
+  .daily-goal {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 0 20px;
+    min-height: 210px;
+  }
+  .daily-goal .section-heading {
+    grid-column: 1/-1;
+    margin-bottom: 13px;
+  }
+  .daily-goal .goal-ring {
+    grid-row: 2/5;
+    width: 135px;
+    height: 135px;
+  }
+  .daily-goal h3 {
+    margin-top: 5px;
+  }
+  .daily-goal > p {
+    margin: 7px 0;
+  }
+  .daily-goal .goal-streak {
+    grid-column: 2;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dashboard-lower,
+  .progress-grid {
+    grid-template-columns: 1fr;
+  }
+  .mode-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mode-card:first-child {
+    grid-column: span 3;
+  }
+  .progress-hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .progress-facts {
+    justify-content: space-around;
+  }
+}
+@media (max-width: 800px) {
+  .app-shell {
+    display: block;
+  }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 65px;
+    padding: 12px 21px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .brand {
+    padding: 0;
+    font-size: 25px;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 37px;
+    height: 37px;
+    border-radius: 11px;
+  }
+  .brand-mark svg {
+    width: 22px;
+  }
+  .brand-subtitle {
+    font-size: 7px;
+  }
+  .sidebar .nav-caption,
+  .sidebar-level,
+  .sidebar-bottom {
+    display: none;
+  }
+  .sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    gap: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+    z-index: 50;
+  }
+  .nav-link {
+    display: grid;
+    grid-template-rows: 20px 24px;
+    justify-items: center;
+    gap: 4px;
+    padding: 6px 3px;
+    border-radius: 10px;
+    min-height: 61px;
+    font-size: 9px;
+    text-align: center;
+  }
+  .nav-link > span {
+    max-width: 76px;
+  }
+  .nav-link svg {
+    width: 19px;
+    height: 19px;
+  }
+  .nav-link.active:before {
+    display: none;
+  }
+  .nav-link .nav-count {
+    position: absolute;
+    top: 2px;
+    right: 12px;
+    height: 16px;
+    min-width: 16px;
+    border-radius: 50%;
+    font-size: 8px;
+  }
+  .workspace {
+    margin: 0;
+  }
+  .topbar {
+    height: 49px;
+    padding: 0 23px;
+  }
+  .topbar-greeting {
+    font-size: 10px;
+  }
+  .header-xp {
+    display: none;
+  }
+  .topbar-pills {
+    gap: 10px;
+  }
+  .mobile-theme {
+    display: flex;
+  }
+  .content {
+    padding: 27px 23px 35px;
+  }
+  .page-heading h1 {
+    font-size: 31px;
+  }
+  .page-footer {
+    margin: 0 23px;
+    padding-bottom: 110px;
+  }
+  .toast-message {
+    bottom: 90px;
+  }
+  .quest-grid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(235px, 1fr);
+    gap: 17px;
+  }
+  .hero-copy {
+    padding: 28px 23px;
+    width: 67%;
+  }
+  .hero-copy h2 {
+    font-size: 32px;
+  }
+  .hero-copy p {
+    font-size: 11px;
+  }
+  .hero-footnote {
+    font-size: 7px;
+  }
+  .hero-button {
+    font-size: 11px;
+    padding: 12px 13px;
+  }
+  .daily-goal {
+    padding: 21px 19px;
+  }
+  .daily-goal .eyebrow {
+    font-size: 7px;
+  }
+  .stats-grid {
+    gap: 12px;
+  }
+  .stat-card {
+    display: block;
+    padding: 17px;
+  }
+  .stat-card .stat-icon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 9px;
+  }
+  .stat-card small {
+    font-size: 8px;
+  }
+  .stat-card strong {
+    font-size: 27px;
+  }
+  .stat-label {
+    font-size: 10px;
+  }
+  .section-heading h2 {
+    font-size: 21px;
+  }
+  .dashboard-lower {
+    grid-template-columns: 1fr;
+  }
+  .mode-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mode-card:first-child {
+    grid-column: span 3;
+  }
+  .session-controls {
+    gap: 12px;
+  }
+  .progress-facts {
+    gap: 20px;
+  }
+  .big-level {
+    height: 88px;
+    width: 73px;
+  }
+  .progress-level h2 {
+    font-size: 23px;
+  }
+  .progress-hero {
+    padding: 24px;
+    gap: 22px;
+  }
+  .progress-grid {
+    grid-template-columns: 1fr;
+  }
+  .data-actions {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,252 @@
+@media (max-width: 600px) {
+  .resume-panel > .button {
+    width: 100%;
+  }
+  .resume-panel > .text-link {
+    margin: 0 auto;
+  }
+  .study-player {
+    margin: 23px auto;
+  }
+  .session-topline {
+    font-size: 10px;
+    gap: 10px;
+  }
+  .session-topline .text-link {
+    font-size: 10px;
+  }
+  .session-topline > span {
+    font-size: 9px;
+  }
+  .session-topline > strong {
+    font-size: 10px;
+  }
+  .challenge-card {
+    padding: 23px 18px;
+    border-radius: 19px;
+  }
+  .challenge-eyebrow {
+    align-items: flex-start;
+    margin-bottom: 24px;
+    gap: 9px;
+  }
+  .challenge-eyebrow .eyebrow {
+    font-size: 7px;
+    letter-spacing: 0.8px;
+  }
+  .challenge-eyebrow .level-badge {
+    max-width: 95px;
+    font-size: 7px;
+    flex-shrink: 0;
+  }
+  .challenge-card h2 {
+    font-size: 27px;
+    margin: 23px auto;
+  }
+  .choice-grid {
+    gap: 10px;
+  }
+  .choice-grid > button {
+    gap: 8px;
+    padding: 13px 10px;
+    min-height: 70px;
+  }
+  .choice-grid strong {
+    font-size: 15px;
+  }
+  .choice-grid > button > span {
+    height: 21px;
+    width: 21px;
+    border-radius: 6px;
+    font-size: 9px;
+  }
+  .article-choices strong {
+    font-size: 26px;
+  }
+  .rating-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .answer-feedback {
+    padding: 17px 13px;
+    gap: 11px;
+    flex-wrap: wrap;
+  }
+  .feedback-icon {
+    height: 35px;
+    width: 35px;
+  }
+  .feedback-icon svg {
+    width: 22px;
+  }
+  .answer-feedback > div {
+    flex: 1;
+    min-width: 170px;
+  }
+  .answer-feedback strong {
+    font-size: 14px;
+  }
+  .answer-feedback p {
+    font-size: 10px;
+  }
+  .xp-earned {
+    font-size: 10px;
+    padding: 6px 9px;
+    margin-left: 46px;
+  }
+  .session-complete {
+    padding: 30px 19px;
+  }
+  .session-complete h2 {
+    font-size: 26px;
+  }
+  .session-results {
+    gap: 9px;
+    margin: 24px 0;
+  }
+  .session-results > div {
+    padding: 15px 6px;
+  }
+  .session-results strong {
+    font-size: 23px;
+  }
+  .session-results small {
+    font-size: 8px;
+  }
+  .summary-actions {
+    gap: 13px;
+  }
+  .summary-actions .button {
+    width: 100%;
+  }
+  .progress-hero {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 23px;
+  }
+  .progress-level {
+    gap: 18px;
+  }
+  .big-level {
+    width: 72px;
+    height: 88px;
+    border-radius: 23px;
+  }
+  .progress-level h2 {
+    font-size: 23px;
+  }
+  .progress-facts {
+    justify-content: space-around;
+    border-top: 1px solid var(--line);
+    padding-top: 23px;
+  }
+  .progress-facts strong {
+    font-size: 23px;
+  }
+  .progress-facts span {
+    font-size: 8px;
+  }
+  .achievement-grid {
+    grid-template-columns: 1fr;
+  }
+  .achievement-card {
+    padding: 21px;
+  }
+  .pack-grid {
+    grid-template-columns: 1fr;
+    gap: 23px;
+  }
+  .pack-body {
+    padding: 23px;
+  }
+  .pack-art {
+    min-height: 145px;
+  }
+  .discovery-banner {
+    padding: 22px;
+    gap: 15px;
+    align-items: flex-start;
+  }
+  .discovery-banner > span:first-child {
+    padding: 12px;
+    border-radius: 13px;
+  }
+  .discovery-banner > span:first-child svg {
+    width: 24px;
+    height: 24px;
+  }
+  .discovery-banner h2 {
+    font-size: 21px;
+  }
+  .discovery-banner p {
+    font-size: 10px;
+  }
+  .source-note {
+    padding: 22px;
+    gap: 12px;
+  }
+  .source-note h2 {
+    font-size: 19px;
+  }
+  .source-note p {
+    font-size: 10px;
+  }
+  .data-actions > button {
+    padding: 15px;
+    gap: 11px;
+  }
+  .data-actions strong {
+    font-size: 11px;
+  }
+  .data-actions small {
+    font-size: 9px;
+  }
+  .preferences-form .form-grid {
+    gap: 0;
+  }
+  .timezone-helper {
+    padding-top: 0;
+    margin-top: 3px;
+  }
+  .page-footer {
+    margin: 0 18px;
+    font-size: 8px;
+    padding-bottom: 100px;
+  }
+  .message {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .toast-message {
+    font-size: 11px;
+    width: calc(100vw - 32px);
+    justify-content: center;
+    padding: 14px 17px;
+  }
+}
+@media (max-width: 360px) {
+  .page-heading {
+    display: block;
+  }
+  .page-heading > .button {
+    margin-top: 15px;
+  }
+  .hero-copy h2 {
+    font-size: 28px;
+  }
+  .mascot-word {
+    font-size: 9px;
+    left: 8%;
+  }
+  .daily-goal {
+    grid-template-columns: 115px 1fr;
+    gap: 0 12px;
+    padding: 17px;
+  }
+  .daily-goal .goal-ring {
+    width: 112px;
+    height: 112px;
+  }
+  .nav-link {
+    font-size: 8px;
+  }
+}

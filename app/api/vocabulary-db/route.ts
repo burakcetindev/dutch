@@ -1,3 +1,4 @@
+import { queryLibrary } from '@/lib/server/library';
 import { NextRequest, NextResponse } from 'next/server';
 import { vocabularyRepository } from '@/lib/repository';
 import { validateUpdates, validateWords, text, ValidationError } from '@/lib/validation';
@@ -8,6 +9,23 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     checkAccess(request);
+    if (request.nextUrl.searchParams.has('paged')) {
+      const p = request.nextUrl.searchParams;
+      const result = await queryLibrary({
+        search: p.get('search') || undefined,
+        category: p.get('category') || undefined,
+        level: p.get('level') || undefined,
+        progress: p.get('progress') || undefined,
+        function: p.get('function') || undefined,
+        starred: p.get('starred') === 'true',
+        suspended: p.get('suspended') === 'true',
+        pack: p.get('pack') || undefined,
+        sort: p.get('sort') || undefined,
+        page: Number(p.get('page')) || 1,
+        pageSize: Number(p.get('pageSize')) || 24,
+      });
+      return NextResponse.json(result, { headers: { 'Cache-Control': 'no-store' } });
+    }
     return NextResponse.json(
       { vocabulary: await vocabularyRepository.all() },
       { headers: { 'Cache-Control': 'no-store' } },

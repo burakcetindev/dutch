@@ -1,0 +1,178 @@
+.discovery-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: var(--violet-soft);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 26px;
+  margin-bottom: 27px;
+}
+.discovery-banner > span:first-child {
+  background: var(--surface);
+  color: var(--violet);
+  padding: 16px;
+  border-radius: 18px;
+}
+.discovery-banner h2 {
+  font-size: 23px;
+}
+.discovery-banner p {
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--muted);
+  max-width: 600px;
+  margin-top: 9px;
+}
+.discovery-banner > .soft-tag {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.pack-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.pack-card {
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--line);
+}
+.pack-art {
+  min-height: 160px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  color: var(--violet);
+  background: var(--violet-soft);
+}
+.pack-card.mint .pack-art {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.pack-art > svg {
+  position: relative;
+  z-index: 1;
+  transform: rotate(-8deg);
+  animation: pack-float 6s ease-in-out infinite;
+}
+.pack-orb {
+  position: absolute;
+  height: 230px;
+  width: 230px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.12;
+}
+.pack-star {
+  position: absolute;
+  right: 22%;
+  top: 20px;
+  font-size: 32px;
+}
+.pack-body {
+  padding: 27px;
+}
+.pack-body h2 {
+  font-size: 27px;
+  margin: 10px 0;
+}
+.pack-body > p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.pack-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 24px 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.pack-stats > span {
+  font-size: 9px;
+  color: var(--muted);
+}
+.pack-stats strong {
+  display: block;
+  font-size: 22px;
+  color: var(--ink);
+  font-weight: 750;
+  margin-bottom: 4px;
+}
+.pack-body > .pack-license {
+  font-size: 9px;
+  margin: 0 0 20px;
+}
+.pack-body > .button {
+  width: 100%;
+}
+.pack-installed {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--mint-ink);
+  padding: 13px;
+  background: var(--mint);
+  font-weight: 600;
+  font-size: 12px;
+}
+.pack-installed a {
+  margin-left: auto;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.source-note {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  margin-top: 28px;
+}
+.source-note > svg {
+  color: var(--violet);
+}
+.source-note h2 {
+  font-size: 21px;
+  margin-bottom: 13px;
+}
+.source-note p {
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.prose-panel {
+  max-width: 930px;
+  padding: 35px;
+}
+.prose-panel h2 {
+  margin: 28px 0 13px;
+}
+.prose-panel h2:first-child {
+  margin-top: 0;
+}
+.prose-panel p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.9;
+  margin-bottom: 14px;
+}
+.prose-panel p a {
+  color: var(--violet);
+  text-decoration: underline;
+}
+.prose-panel svg {
+  display: inline;
+  vertical-align: middle;
+}
+.prose-panel > .button {
+  margin-top: 19px;
+}

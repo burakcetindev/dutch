@@ -1,10 +1,13 @@
 import { PoolClient, QueryResultRow } from 'pg';
 import pool from './db';
 import { VocabularyWord } from '@/types/vocabulary';
+import { ConflictError } from './errors';
+export { ConflictError } from './errors';
 import { ReviewRating, scheduleReview } from './review';
 
-const columns =
-  'id, dutch, english, pos, level, categories, functions, contexts, example_nl, example_en, progress, practice, notes, grammar_present, grammar_past, grammar_future, grammar_separable, created_at, updated_at, last_reviewed, next_review, interval_days, review_count';
+export const vocabularyColumns =
+  'id, dutch, english, pos, level, categories, functions, contexts, example_nl, example_en, progress, practice, notes, grammar_present, grammar_past, grammar_future, grammar_separable, created_at, updated_at, last_reviewed, next_review, interval_days, review_count, article, meanings, source, frequency_rank, pack_id, starred, suspended, fsrs_card, forms, audio';
+const columns = vocabularyColumns;
 const dateString = (value: Date | string | null) =>
   value ? new Date(value).toISOString() : undefined;
 
@@ -15,6 +18,16 @@ export function mapWord(row: QueryResultRow): VocabularyWord {
     dutch: row.dutch,
     english: row.english,
     pos: row.pos || '',
+    audio: row.audio || undefined,
+    forms: row.forms || undefined,
+    article: row.article || undefined,
+    meanings: row.meanings || [],
+    source: row.source || undefined,
+    frequencyRank: row.frequency_rank || undefined,
+    packId: row.pack_id || undefined,
+    starred: !!row.starred,
+    suspended: !!row.suspended,
+    fsrsCard: row.fsrs_card || undefined,
     level: row.level,
     categories: row.categories || [],
     functions: row.functions || [],
@@ -53,6 +66,16 @@ export function mergeWord(existing: VocabularyWord, incoming: VocabularyWord): V
   return {
     ...existing,
     pos: existing.pos || incoming.pos,
+    forms:
+      existing.forms || incoming.forms
+        ? { ...(incoming.forms || {}), ...(existing.forms || {}) }
+        : undefined,
+    audio: existing.audio || incoming.audio,
+    article: existing.article || incoming.article,
+    meanings: union(existing.meanings, incoming.meanings),
+    source: existing.source || incoming.source,
+    frequencyRank: existing.frequencyRank || incoming.frequencyRank,
+    packId: existing.packId || incoming.packId,
     notes: existing.notes || incoming.notes,
     categories: union(existing.categories, incoming.categories),
     functions: union(existing.functions, incoming.functions),
@@ -77,8 +100,8 @@ export class VocabularyRepository {
     return result.rows.map(mapWord);
   }
 
-  async import(words: VocabularyWord[]) {
-    return this.transaction(async (client) => {
+  async import(words: VocabularyWord[], external?: PoolClient) {
+    const work = async (client: PoolClient) => {
       // One lock for imports avoids insert races and reversed-batch deadlocks.
       await client.query('SELECT pg_advisory_xact_lock(174321)');
       const counts = { inserted: 0, updated: 0, skipped: 0 };
@@ -105,7 +128,8 @@ export class VocabularyRepository {
         }
       }
       return counts;
-    });
+    };
+    return external ? work(external) : this.transaction(work);
   }
 
   async update(id: string, updates: Partial<VocabularyWord>, expectedUpdatedAt?: string) {
@@ -123,6 +147,7 @@ export class VocabularyRepository {
         word.lastReviewed = new Date().toISOString();
         word.nextReview = updates.progress === 'new' ? undefined : word.lastReviewed;
         word.intervalDays = 0;
+        word.fsrsCard = undefined;
       }
       return this.write(client, id, word);
     });
@@ -183,6 +208,16 @@ export class VocabularyRepository {
       w.nextReview || null,
       w.intervalDays || 0,
       w.reviewCount || 0,
+      w.article || null,
+      w.meanings || [],
+      w.source ? JSON.stringify(w.source) : null,
+      w.frequencyRank || null,
+      w.packId || null,
+      !!w.starred,
+      !!w.suspended,
+      w.fsrsCard ? JSON.stringify(w.fsrsCard) : null,
+      w.forms ? JSON.stringify(w.forms) : null,
+      w.audio ? JSON.stringify(w.audio) : null,
     ];
   }
 
@@ -213,5 +248,4 @@ export class VocabularyRepository {
     }
   }
 }
-export class ConflictError extends Error {}
 export const vocabularyRepository = new VocabularyRepository();
