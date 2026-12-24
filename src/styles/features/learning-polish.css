@@ -258,3 +258,9 @@
     animation: learning-reveal 260ms ease-out both;
   }
 }
+
+.translation-pair dd h3 {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}

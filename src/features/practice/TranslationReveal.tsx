@@ -21,12 +21,14 @@ export function TranslationReveal({
   situation,
   cue,
   contrast,
+  answerLanguage,
 }: {
   pair?: WordPair;
   example?: VocabularyWord['example'];
   situation?: string;
   cue?: string;
   contrast?: WordPair[];
+  answerLanguage?: 'nl' | 'en';
 }) {
   if (!pair && !example) return null;
   return (
@@ -36,14 +38,26 @@ export function TranslationReveal({
           <div lang="nl">
             <dt lang="en">Dutch</dt>
             <dd>
-              <mark>{pair.dutch}</mark>
+              {answerLanguage === 'nl' ? (
+                <h3>
+                  <mark>{pair.dutch}</mark>
+                </h3>
+              ) : (
+                <mark>{pair.dutch}</mark>
+              )}
             </dd>
           </div>
           <ArrowRightLeft size={18} aria-hidden="true" />
           <div lang="en">
             <dt>English</dt>
             <dd>
-              <mark>{pair.english}</mark>
+              {answerLanguage === 'en' ? (
+                <h3>
+                  <mark>{pair.english}</mark>
+                </h3>
+              ) : (
+                <mark>{pair.english}</mark>
+              )}
             </dd>
           </div>
         </dl>

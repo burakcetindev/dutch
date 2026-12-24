@@ -113,8 +113,12 @@ export function Challenge({
         )}
         {!feedback && question.kind === 'recall' && question.answer && (
           <div className="recall-answer">
-            <h3>{question.answer}</h3>
-            <TranslationReveal pair={question.pair} example={question.example} />
+            {!question.pair && <h3>{question.answer}</h3>}
+            <TranslationReveal
+              pair={question.pair}
+              example={question.example}
+              answerLanguage={session.options.direction === 'nl-en' ? 'en' : 'nl'}
+            />
             <p className="muted">How did that feel?</p>
             <div className="rating-buttons">
               {(['again', 'hard', 'good', 'easy'] as Grade[]).map((grade, index) => (
