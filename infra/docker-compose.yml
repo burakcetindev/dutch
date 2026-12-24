@@ -1,6 +1,7 @@
 name: woord
 services:
   db:
+    container_name: ${COMPOSE_PROJECT_NAME:-woord}-postgres
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -17,6 +18,7 @@ services:
       timeout: 5s
       retries: 20
   app:
+    container_name: ${COMPOSE_PROJECT_NAME:-woord}-app
     build:
       context: ..
       dockerfile: infra/Dockerfile

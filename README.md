@@ -12,7 +12,7 @@ PostgreSQL database you control. No account or subscription required.
 Start Docker Desktop, then:
 
 ```sh
-git clone https://github.com/burakcetindev/dutch.git woord
+git clone https://github.com/burakcetindev/woord.git
 cd woord
 ./scripts/start.sh
 ```
@@ -191,7 +191,7 @@ app-data directory so it never uses your normal browser profile.
 
 All authored source modules must stay below 500 lines (`npm run check:structure`).
 
-[GitHub Actions](https://github.com/burakcetindev/dutch/actions) runs these checks,
+[GitHub Actions](https://github.com/burakcetindev/woord/actions) runs these checks,
 the production build and dependency audit for pushes to `main` and pull requests.
 It waits for real PostgreSQL TCP queries before migrating. Failures upload browser
 traces and screenshots. `npm test` alone runs the non-database tests unless an

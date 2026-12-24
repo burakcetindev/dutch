@@ -27,6 +27,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Commits, pushes, and releases
 
 - Use Conventional Commits such as `feat(learning): explain the answer`, `fix(study): resume the saved question`, or `docs: explain backup recovery`. Keep commits focused and independently reviewable.
+- Use the configured human Git author identity. Add co-author trailers only for human collaborators who participated and authorized attribution.
 - Fetch origin and check the latest GitHub release before starting release work. Sync the VS Code checkout after each push by fetching origin and fast-forwarding where possible. Preserve staged changes, unstaged changes and local commits.
 - Before a release push, choose its SemVer version, update `package.json` and `package-lock.json` together, and include release notes. The usual increments are patch for fixes, minor for new compatible features, and major for breaking changes. Honor the explicitly requested version when one is given.
 - Tag a verified commit on the release branch as `vMAJOR.MINOR.PATCH` and publish the matching GitHub release. Compare it with the previous release and verify that the tag points to the intended commit. Feature and documentation pushes can share the next release version.

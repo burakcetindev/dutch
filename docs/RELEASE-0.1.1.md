@@ -10,7 +10,7 @@ and `./scripts/start.sh` adopts the previous data and backup volumes. The
 upgrade was checked against an existing installation with matching counts for
 words, reviews and sessions.
 
-See the [developer guide](README.md) and the [GitHub release](https://github.com/burakcetindev/dutch/releases/tag/v0.1.1).
+See the [developer guide](README.md) and the [GitHub release](https://github.com/burakcetindev/woord/releases/tag/v0.1.1).
 
 ## Checklist
 
