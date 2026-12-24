@@ -1,16 +1,19 @@
-# Tests
+# Verification
 
-`npm test` checks pure validation, scheduling, filtering, serialization and real
-filesystem backups. PostgreSQL integration tests skip unless `TEST_DATABASE_URL`
-is set to a dedicated database named `dutch_test`.
+Run `./scripts/test.sh` with Docker running. It creates a disposable PostgreSQL 16
+container on a random loopback port, waits for TCP SQL readiness, migrates it, and
+runs privacy/module-size checks, lint, TypeScript, unit/integration and browser tests.
+It removes the container afterward and never targets the personal database.
 
-Run `npx playwright install chromium` once and then `./scripts/test.sh` to run the
-full suite. The script starts a disposable PostgreSQL container on a random port,
-applies migrations, runs lint/type checks and repository tests, and then launches
-an isolated Next.js server for Playwright. It removes the database container on
-exit. Personal vocabulary and the normal application database are never used.
+Unit coverage includes parsers, formula-safe CSV round trips, vocabulary provenance,
+labels, exact grading, FSRS state, timezones, streaks and atomic backup publication.
+Database tests cover import races, optimistic versions, retries, concurrent answers,
+reward caps, paused words, session recovery, and complete recovery/rollback.
+Browser tests cover large-pack installation, CRUD, failed saves, imports, URL filters,
+game feedback, listening privacy, responsive geometry, theme and accessibility.
 
-Browser tests cover navigation, URL filters, pagination, create/edit/delete,
-practice sentences, review scheduling, failed saves, CSV/JSON/Excel imports,
-origin and validation errors, backups, mobile layouts, theme persistence and
-WCAG checks using axe. Browser traces and screenshots are retained on failure.
+`npm test` alone skips PostgreSQL suites unless `TEST_DATABASE_URL` is explicitly
+set to a disposable database named `dutch_test`. Browser tests use port 3001 and
+an isolated Next build directory. Never point tests at a personal database.
+Screenshots in `test-results/` are local artifacts; committed documentation images
+are generated separately with public vocabulary and synthetic activity.

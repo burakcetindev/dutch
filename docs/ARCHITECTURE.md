@@ -2,48 +2,101 @@
 
 ```mermaid
 flowchart LR
-  Screens[Overview / Library / Practice] --> State[VocabularyProvider]
-  State --> API[Next.js route handlers]
-  API --> Validate[Bounded JSON / origin / field validation]
-  Validate --> Repo[VocabularyRepository]
-  Repo --> DB[(PostgreSQL)]
-  API --> Backup[Atomic JSON and CSV backups]
-  Backup --> Host[Host input folder]
-  Backup --> Mirror[Docker backup volume]
-  Pack[Offline starter pack] --> State
-  Startup[Container startup] --> Migrate[Versioned transactional migrations]
-  Migrate --> DB
+  Screens[Adventure / Library / Play / Progress / Settings] --> Queries[Bounded page and session hooks]
+  Queries --> API[Thin Next.js HTTP handlers]
+  API --> Validate[Trusted host / origin / bounded JSON / field validation]
+  Validate --> Library[Library queries and repository]
+  Validate --> Game[Session and reward services]
+  Validate --> Archive[Complete snapshot and recovery]
+  Game --> FSRS[FSRS-6 scheduler]
+  Library --> DB[(PostgreSQL)]
+  Game --> DB
+  Archive --> DB
+  Archive --> Files[Atomic host and mirror backups]
+  Startup[Container startup] --> Migrate[Transactional migrations]
+  Migrate --> Packs[Pinned offline content packs]
+  Packs --> DB
 ```
 
-The shared provider loads once per app mount and keeps confirmed server data
-across navigation. Mutations lock an individual word in the interface and only
-replace local state after a successful response. A generation counter prevents
-an older refresh response from overwriting newer mutation results. Errors and
-retry actions are visible; no browser copy is treated as a successful database save.
+## Boundaries
 
-HTTP handlers validate untrusted input and translate domain and PostgreSQL errors
-into 400/403/404/409/500 responses. Error details stay on the server. Queries are
-parameterized, and the repository owns field mapping and persistence. The
-PostgreSQL pool is reused across development hot reloads and has connection and
-statement timeouts.
+- `app/api`: HTTP input/output and status codes. SQL and learning rules stay in services.
+- `lib/server/library.ts`: bounded search, filtering, stable sorting, pagination and aggregates.
+- `lib/repository.ts`: complete row mapping, versioned edits, imports and compatibility reviews.
+- `lib/server/study-sessions.ts`: persistent decks, grading, position locks, scheduling and retries.
+- `lib/server/game-progress.ts`: settings, local-day rewards, streaks and badge evaluation.
+- `lib/learning`: pure labels, answer normalization, exercise construction and achievements;
+  the server-only scheduler adapter owns the FSRS model.
+- `lib/server/archive.ts`: consistent full snapshots and explicit atomic recovery.
+- `lib/catalog`: pinned file manifests and idempotent, non-destructive pack installation.
+- `src/hooks`: abortable fetches, bounded cache and debounced search.
+- `src/components`: focused shell, dashboard, challenge, settings and vocabulary components.
+- `app/styles`: semantic styles and responsive groups, each below 500 lines.
 
-Imports validate the complete batch first, then acquire a transaction-scoped
-advisory lock and row locks. A normalized unique Dutch index closes concurrent
-insert races. Merges preserve personal translation, notes, level and learning
-history; they enrich missing metadata and combine lists and examples.
-Edits carry the last observed update timestamp. A stale version returns 409.
+## Client state and performance
 
-Review requests have UUID idempotency keys. A row lock, review event insert and
-schedule update share one transaction. Repeating the same successful request does
-not increment learning history again. Review events are removed when their word
-is deleted. The scheduling function is pure and can be verified independently.
+The shared provider loads only `/api/learning`, a small aggregate overview. The
+library requests 24 words; the server caps page size at 48. A twelve-entry query
+cache reuses confirmed data while refreshing. Changing a query aborts obsolete
+requests. A small, bounded map immediately publishes server-confirmed edits before
+unlocking another action; this prevents a rapid second edit from using a stale
+version while a page refresh is still pending. Server responses remain authoritative.
 
-The library renders at most 24 cards, supports Dutch collation, and stores filters
-and page number in the URL. Import/export code loads only when requested; Excel
-support is a separate lazy browser chunk. There are no decorative animation loops,
-remote fonts or per-card embedded videos on initial load.
+Search input updates synchronously. Query-only native history updates preserve
+filters and browser navigation without interrupting typing. Filtering and paging
+happen in PostgreSQL. Excel parsing loads on demand. Fonts and decorative SVGs are
+local; animations use transforms and opacity and honor reduced-motion preferences.
 
-Migrations run before the production server starts. Failed migrations roll back
-and prevent serving against a partially changed schema. Docker startup rebuilds
-changed layers and waits for both database and HTTP health checks. Existing
-volumes are not deleted or reset.
+## Transactions and concurrency
+
+The pool is shared across development hot reloads, with connection and statement
+timeouts. SQL values are parameterized. A normalized unique Dutch index closes
+insert races; imports validate the whole batch and take an advisory transaction
+lock before merging. Existing translations, notes, levels, schedules and practice
+sentences are preserved. Edits carry the observed update timestamp and return 409
+if another writer changed the word.
+
+Game mutations lock the learner settings row, session and word in a consistent
+order. One active session is allowed. A bounded deck snapshot survives refreshes
+and changes in other tabs. Each answer has a unique request ID; event insertion,
+position advance, FSRS state, reward and achievement updates commit together.
+A duplicate request returns the saved result without granting XP or reviewing twice.
+An outdated position returns 409 and the interface offers the latest saved challenge.
+
+Rewards are capped per normalized word and local day, including after delete and
+reimport. Free practice varies its selection and never changes review dates.
+Scheduled practice prioritizes due words and introduces only the remaining daily
+allowance. Paused words are excluded. Deleting a word retains activity through
+nullable event references. Word edits during a session prevent stale content from
+changing its schedule. Both the current game API and legacy review API use FSRS.
+
+## Persistence and recovery
+
+Migrations run under a PostgreSQL advisory lock and are recorded transactionally.
+Docker then installs pinned packs once per version. Installation merges content
+inside one transaction and records its version only after success. No network
+fetch is needed at startup.
+
+Full recovery snapshots use repeatable-read isolation and include vocabulary,
+FSRS state, settings, sessions, events, rewards, badges and pack versions. JSON is
+the recovery format; CSV exports word data with reversible formula protection.
+Recovery validates settings, words and saved challenges and requires `RESTORE`.
+Every replacement rolls back together on invalid or inconsistent records.
+
+Backup files publish asynchronously through unique temporary files and atomic
+renames. Earlier snapshots are retained. The host and mirror are independent
+publication targets: a failed mirror reports failure even if the primary exists.
+
+## Local security boundary
+
+Docker ports bind to loopback. Personal data, backups, dumps and environment files
+are excluded from Git and Docker build contexts. Reads and writes require a
+trusted local Host; explicit canonical proxy origins can be configured. Cross-site
+requests are rejected, JSON bodies are bounded, errors hide SQL and private data,
+and response headers restrict framing, scripts, media, and browser capabilities.
+This is one local profile, not a multi-user account system.
+
+Dictionary content is shipped locally with provenance. Existing licensed human
+recordings are either bundled or fetched from Wikimedia only on playback; optional
+listening autoplay is explicit. No generated speech, advertising, analytics or
+external grading service is used.

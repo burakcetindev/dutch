@@ -1,107 +1,89 @@
-# Engineering review and changes
+# Engineering review and verification
 
-## Findings addressed
+## Findings resolved
 
-| Finding                                                                                  | Impact                                                                | Resolution                                                                                           |
-| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Progress and practice saves ignored HTTP errors                                          | A failed save appeared successful; state could disappear after reload | Commit visible state after successful responses; retain failed forms; expose retry actions           |
-| Browser and file APIs competed with PostgreSQL                                           | Data could diverge between routes, caches and backups                 | One repository and one shared confirmed client collection; legacy read URL delegates to the database |
-| CSV split on physical lines and removed quotes                                           | Quoted commas, multiline examples, lists and notes could be corrupted | RFC-aware parser, shared normalization, JSON list cells, full-field round trips                      |
-| JSON imports lost grammar and learning dates                                             | Recovery could silently discard important fields                      | Validate and preserve grammar, contexts, notes, counts and review schedules                          |
-| Duplicate check happened before an unguarded insert                                      | Concurrent imports could fail or create inconsistent variants         | Transaction-scoped import lock plus normalized unique index and row locks                            |
-| Editing had no version conflict protection                                               | A second window could overwrite a newer edit                          | Observed timestamps with monotonic update versions and HTTP 409 conflicts                            |
-| PUT omitted grammar, notes, contexts and review timestamps                               | Some visible edits could never persist                                | Complete, centralized field mapping and validation                                                   |
-| Backups deleted all older files and used blocking filesystem calls                       | A bad current snapshot could remove the only recovery option          | Async atomic publication, unique names, retained previous snapshots and explicit mirror failures     |
-| Practice mode only filtered learning words                                               | No active recall or scheduled reinforcement                           | Hidden answers, two directions, bounded sessions, persistent intervals, idempotent review requests   |
-| Theme context was absent during first render                                             | Consumers could throw before hydration                                | Always-mounted provider, persisted theme and prepaint appearance selection                           |
-| Search depended on asynchronous route navigation                                         | Fast typing could lose characters                                     | Immediate local input, deferred filtering and query-only native history updates                      |
-| Hundreds of cards and decorative effects loaded together                                 | Excessive DOM and animation work, slow navigation                     | Shared navigation data, 24-card pages, lazy import/Excel chunks, no animation loops or remote fonts  |
-| Test setup referenced window in Node and deleted an arbitrary database word              | Suite was broken and unsafe for personal data                         | Dedicated disposable PostgreSQL, fixture-owned cleanup, real browser/HTTP and filesystem checks      |
-| Contact endpoint logged private messages and falsely reported delivery                   | Misleading success and unnecessary personal data in logs              | Remove the form; return 501 until an actual transport exists                                         |
-| Startup reused old images, stopped the stack before building, and relied on fixed sleeps | Source changes might not appear; failures looked successful           | Rebuild changed layers, apply migrations before serving, wait on real readiness checks               |
-| Legacy timestamps lacked timezone information                                            | CLI clients in another timezone could shift learning dates            | Preserve historical Docker UTC instants using a guarded TIMESTAMPTZ migration                        |
-| Local PostgreSQL and Docker both used host port 5432                                     | Local commands could connect to the wrong server                      | This installation now uses host port 5434 for Docker; personal configuration is not committed        |
-| Hidden file-input styling widened the document                                           | Horizontal overflow on desktop/mobile                                 | Exclude file inputs from full-width form styling and verify viewport bounds                          |
-| Framework and parser dependencies contained known advisories                             | Avoidable maintenance and input-processing exposure                   | Upgrade Next/React, replace the unsupported spreadsheet parser, update transitive dependencies       |
-
-## Vocabulary work
-
-The existing live database contains 630 words, all labelled A1–A2, including three
-mastered entries. The starter pack contributes 165 offline entries: 97 enrich
-existing lemmas and 68 add new vocabulary. It includes 28 verb conjugation sets,
-explicit articles for nouns, topic assignments and original bilingual examples.
-Dutch headword spelling was checked against a pinned OpenTaal word list; its
-license and source attribution ship with the project.
-
-Legacy noun annotations such as `noun, de` and new annotations such as `noun · de`
-both display their article. A guarded metadata migration also fills 82 missing
-part-of-speech annotations, including noun articles where appropriate. Topic navigation folds case/spacing without rewriting
-personal category data. Ninety-one existing words have JSON-encoded practice
-sentence pairs; the display adapter makes those readable while retaining the
-original stored strings.
-
-Imports deliberately preserve existing English translations, learning labels,
-notes and progress. New examples supplement existing examples as practice when
-appropriate. There is no bulk machine-generated overwrite of personal entries.
-A pre-upgrade PostgreSQL dump is retained in the ignored local `input/` folder.
+| Problem                                                                              | Resulting behavior                                                                                                            |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Saves could ignore HTTP failure and show false success                               | Confirmed server records, visible errors, retained form content and explicit retry/resume paths                               |
+| Rapid consecutive edits reused an old version while a refresh was pending            | Publish the confirmed record and timestamp before unlocking the next action                                                   |
+| File/browser state competed with PostgreSQL                                          | One authoritative database, thin HTTP handlers and focused persistence services                                               |
+| Whole collections loaded and rendered during navigation                              | Small aggregate bootstrap, database filtering and bounded 24-word pages                                                       |
+| CSV splitting corrupted quotes, commas and multiline content                         | RFC-aware parsing, complete metadata round trips and spreadsheet formula defense                                              |
+| Imports could overwrite history or race with another import                          | Full-batch validation, advisory lock, unique normalized lemma index and preserving merges                                     |
+| Backups lacked game recovery and could remove older snapshots                        | Consistent version 2 complete JSON, retained dated host/mirror snapshots and explicit atomic restore                          |
+| Cross-site access, hostile Host headers and Docker build contexts exposed local risk | Loopback bindings, host/origin checks, bounded writes, response headers, privacy checks and full private-directory exclusions |
+| Practice lacked persistent varied challenges and meaningful progression              | Server-checked modes, saved decks, answer corrections, mistake rounds, FSRS, goals, streaks, XP and badges                    |
+| Duplicate or concurrent answers could double-count work                              | UUID idempotency, position checks and transactional grading/reward/schedule updates                                           |
+| Multiple scheduling mechanisms could disagree                                        | The current game and legacy review endpoint both use the same FSRS adapter                                                    |
+| Repeated free practice reused the beginning of a large catalogue                     | Varied free-practice selection with unchanged review schedules and capped daily rewards                                       |
+| Word labels and a small list limited useful learning                                 | 4,000 attributable public dictionary lemmas, known articles/forms, separate frequency bands and honest unassessed CEFR labels |
+| Rough geometry and heavy global UI code                                              | Focused modules, consistent purple panels, animated fox, bounded cards and responsive navigation                              |
+| CI checked PostgreSQL readiness during temporary initialization                      | Wait for successful TCP SQL queries before migrating; disposable random-port test database                                    |
 
 ## Verification
 
-- Pure logic, input-boundary, lossless serialization and real filesystem checks.
-- Real PostgreSQL transactions, concurrency, rollback, conflict, idempotency,
-  complete field persistence and cascading delete checks.
-- Browser/HTTP tests for navigation, query filters, pagination, create/edit/delete,
-  practice sentence editing, failed saves, active recall, imports and backups.
-- Desktop and mobile overflow checks, theme persistence, automated WCAG 2 A/AA
-  and WCAG 2.1 AA checks through axe.
-- Production builds, Docker builds and service readiness; dependency audit.
-- Migrations applied twice to verify restart safety.
+The full local suite passes 59 unit/filesystem/PostgreSQL checks and 14 browser/HTTP
+checks. Coverage includes imports, duplicate and stale writes, concurrent answers,
+scheduler state, daily rewards, session recovery, backups, invalid-restore rollback,
+public-pack installation, filters, navigation, typed corrections, article games and rapid typing under CPU throttling.
 
-## Decisions and limits
+Browser checks use Chromium at desktop/mobile sizes. Additional inspection covered
+320px, 390px, 768px and 1440px widths, dark appearance, reduced motion and screenshots.
+Automated axe WCAG A/AA checks found no violations on the tested screens. Geometry
+checks verify no horizontal overflow and equal dashboard-card bounds. These checks
+complement visual inspection; they do not prove every assistive-technology workflow
+or every browser.
 
-This remains a personal, single-collection app. It has no account boundary or
-multi-user authorization, and Docker binds only to localhost. Cross-site write
-protection is an additional local safeguard, not an authentication system.
+Production builds and Docker startup apply the same transactional migrations and
+pinned packs. Existing personal fields were compared privately before and after the
+live upgrade: IDs, translations, notes, existing practice sentences, creation dates,
+progress, review counts and review dates were retained. No personal snapshots or
+screenshots are committed. The documentation images use a separate demonstration
+database containing only public content and synthetic activity.
 
-The scheduling algorithm is deliberately small and deterministic. It is not a
-calibrated memory model such as FSRS. Ratings are self-assessed; no automatic
-answer grading or fluency claims are made. New words per session are bounded,
-but there is no daily study limit.
+GitHub Actions runs privacy/module-size checks, lint, type checking, the database
+and browser suite, a production build and a runtime dependency audit. The original
+startup race is fixed; successful runs are available in the repository’s Actions
+tab. The final handoff additionally checks the latest commit’s actual CI result.
 
-The client loads the complete collection once and paginates rendering. This fits
-hundreds or a few thousand words; very large dictionaries should move filtering,
-search and pagination into indexed server queries. The repository boundaries make
-that change possible without rewriting the learning interface.
+## Measured performance
 
-Source spelling checks do not certify every translation, example or CEFR label.
-The starter examples and approximate level bands should receive native-speaker
-editorial review. The legacy collection is preserved rather than claimed to be a
-fully vetted dictionary. One Dutch lemma currently has one record; alternate
-meanings belong together in its translation, examples or notes.
+Thirty sequential warm requests per route against the local production Docker app
+with approximately 4,000 words produced these results (2026-12-24):
 
-Browser speech quality depends on installed Dutch voices; YouGlish is an external
-service. Excel import reads the first worksheet and requires `.xlsx`, not `.xls`.
-JSON recovery restores word schedules; a full PostgreSQL dump also retains the
-review event log. Backup snapshots are retained indefinitely and need occasional
-manual storage management. The mirror and host copies are published separately;
-a mirror failure can leave a valid primary snapshot and returns an error.
+| Request            |  Median | 95th percentile | Response size |
+| ------------------ | ------: | --------------: | ------------: |
+| Learning overview  | 11.4 ms |         14.8 ms |        3.6 KB |
+| First 24-word page |  7.9 ms |         10.3 ms |       24.2 KB |
+| Search for fiets   | 17.5 ms |         19.5 ms |       16.7 KB |
+| Travel topic page  | 16.1 ms |         18.7 ms |       23.5 KB |
 
-Automated accessibility checks complement manual review; they do not prove every
-assistive-technology interaction. Browser checks currently run in Chromium.
+These are local warm API measurements, not cold-start, browser-render, cross-device
+or load-test guarantees. The current bounded SQL queries are suitable for this
+collection. If the catalogue grows substantially, measure substring search and
+consider trigram indexes before changing its behavior.
 
-## Verified installation result
+## Decisions and remaining limits
 
-The updated Docker app is healthy at `http://localhost:3000`; its PostgreSQL host
-port is 5434 to avoid the other local server. The collection has 698 entries, with
-no missing translations, bilingual examples, categories or part-of-speech metadata.
-All original 630 IDs, translations, progress values, personal notes and practice
-sentences were compared against the pre-upgrade snapshot and preserved. The three
-original mastered words remain mastered. Four legacy article/bare-lemma pairs were
-retained to preserve their separate history rather than deleting personal entries.
+This remains a personal app with one local learner profile. There are no accounts
+or multi-user authorization. Docker binds to localhost; a remote deployment would
+need its own authenticated boundary. Backups contain private learning data and
+are retained until the owner removes them.
 
-Validation completed: 34 logic/filesystem/PostgreSQL checks and 8 browser/HTTP
-tests, lint, type checking, production Docker build, migrations and readiness,
-and zero reported dependency vulnerabilities. A browser smoke test against the
-actual production container verified add/save/reload/delete using its own temporary
-word, fast search, and creation of 698-word backups in both host and mirror folders.
-The temporary word was removed; original learning progress was not changed.
+FSRS target retention is a scheduling parameter, not certified learning efficacy.
+Recall ratings are self-assessed; exact-answer modes deliberately keep Dutch
+accents and articles meaningful. Dictionary senses, editorial topics and starter
+CEFR bands still benefit from native-speaker review. Imported personal material
+is preserved rather than silently rewritten. New content merges by normalized spelling with alternate meanings; separate senses
+do not have independent review schedules. Existing article-prefixed and bare-lemma
+records retain their separate IDs and histories rather than being destructively merged.
+
+Not every dictionary entry has examples or pronunciation. Online Commons audio
+can be unavailable or rate-limited; playback failures are reported. The four cached
+recordings and all bundled word data work without a network after installation.
+No generated speech or soundtrack is included.
+
+Full recovery replaces the selected local profile after explicit confirmation.
+Import remains a preserving merge. The primary and mirror backup publications are
+separate atomic file operations, not a distributed transaction. Review events are
+retained when a word is deleted; a complete reset requires deliberate recovery.

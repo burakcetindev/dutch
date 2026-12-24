@@ -1,59 +1,73 @@
 # Data flow
 
-## Edit or add a word
+## Word edit
 
 ```mermaid
 sequenceDiagram
-  participant UI as Word dialog
-  participant State as Shared collection
-  participant API as HTTP route
-  participant Repo as Repository
+  participant UI as Word card or dialog
+  participant Provider
+  participant API
   participant DB as PostgreSQL
-  UI->>State: Validated form values
-  State->>API: JSON + word ID + observed version
-  API->>API: Validate origin, body size, types and bounds
-  API->>Repo: Apply update
-  Repo->>DB: BEGIN / SELECT FOR UPDATE
-  alt Version is current
-    Repo->>DB: UPDATE all mapped fields / COMMIT
-    DB-->>State: Confirmed word
-    State-->>UI: Update card and close dialog
-  else Stale version, duplicate or database error
-    Repo->>DB: ROLLBACK
-    API-->>UI: Useful error, no optimistic success
-    UI->>UI: Keep edited form values for retry
+  UI->>Provider: Fields and observed version
+  Provider->>API: Bounded same-origin JSON
+  API->>API: Validate fields and trusted host
+  API->>DB: BEGIN / SELECT FOR UPDATE
+  alt Current version
+    API->>DB: UPDATE / COMMIT
+    DB-->>Provider: Confirmed word and new version
+    Provider-->>UI: Publish confirmed word, then unlock
+    Provider->>API: Refresh bounded page and overview
+  else Stale version or invalid data
+    API->>DB: ROLLBACK
+    API-->>UI: Useful 400 or 409 response
+    UI->>UI: Keep form content and show error
   end
 ```
 
-## Practice
+## A learning session
 
 ```mermaid
 sequenceDiagram
   participant Learner
-  participant UI as Practice session
-  participant API as Review route
+  participant UI
+  participant API as Study service
   participant DB as PostgreSQL
-  UI->>UI: Snapshot due words + up to 5 new words
-  UI-->>Learner: Show prompt without answer
-  Learner->>UI: Reveal answer and choose rating
-  UI->>API: Word, rating, unique request ID
-  API->>DB: Lock word / insert idempotent event
-  API->>API: Calculate next interval
-  API->>DB: Update progress and review date / COMMIT
-  API-->>UI: Confirmed word
-  UI-->>Learner: Advance after save
-  Note over UI,API: A failed request keeps the card; retry uses the same ID and rating.
+  UI->>API: Start options and unique request ID
+  API->>DB: Lock learner, resume active session or snapshot bounded deck
+  API-->>UI: Prompt and choices without hidden answer
+  Learner->>UI: Type, choose, or reveal and rate
+  UI->>API: Session ID, position, answer, unique request ID
+  API->>DB: Lock learner, session and word
+  API->>API: Check request/position, grade snapshot, compute FSRS state
+  API->>DB: Save event, schedule, capped daily XP, badges and next position
+  API->>DB: COMMIT
+  API-->>UI: Correction, XP and confirmed next state
+  UI-->>Learner: Feedback, then next challenge
+  Note over UI,DB: Refresh resumes persisted position; retries reuse the same request ID.
 ```
 
-## Import and backup
+Only self-rated recall reveals an answer before grading. Typed/choice/article/
+listening/cloze answers are checked on the server. Sessions are capped at 30
+questions; UI presets are 5, 10 and 20. Free practice preserves scheduling, while
+scheduled practice prioritizes due reviews and respects the new-word daily budget.
+Completed results link back to a focused free-practice round for missed words.
 
-All supported files normalize to the same validated word format. JSON and CSV
-share the parser between browser, CLI and backup recovery. Excel reads the first
-worksheet and uses the same row normalization. Imports add metadata and preserve
-existing progress; no input file is silently treated as a database replacement.
+## Content installation
 
-Backups read one consistent database query result, serialize complete word data,
-and write temporary files before atomic renames in each configured directory.
-A failed mirror is reported as a failed backup even if the primary copy succeeded.
-Old snapshots are never removed by this operation. JSON snapshots preserve word
-review counts and schedules; complete event-level recovery uses PostgreSQL dumps.
+Docker applies migrations, reads bundled manifests and validates all word files.
+A pack-version lock prevents duplicate installation; the repository merges data
+and marks the pack installed in the same transaction. Importing content never
+replaces personal translations or resets progress. Dictionary source links,
+licenses, article labels and frequency ranks travel with each word.
+
+## Backup and recovery
+
+A complete JSON export reads all tables from one consistent snapshot. Dated host
+and mirror backups retain older versions. CSV is a spreadsheet-safe word export,
+not a substitute for complete game recovery.
+
+The recovery screen previews a complete version 2 file and requires `RESTORE`.
+The server validates its shape, settings, scheduler states and session snapshots,
+then replaces all dependent records in one transaction. Invalid foreign keys,
+duplicates or malformed records cause rollback. The ordinary import path is a
+separate merge operation and cannot silently replace the collection.

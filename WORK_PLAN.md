@@ -9,7 +9,7 @@
 - [x] Redesign and polish the animated interface, card geometry, alignment and responsive layouts.
 - [x] Split authored code and styles into focused modules under 500 lines.
 - [x] Verify desktop/mobile flows, visual bounds, keyboard access, reduced motion and accessibility.
-- [ ] Measure performance and confirm personal learning data stays local.
-- [ ] Finish README, architecture notes and fresh screenshots using synthetic demonstration data.
-- [ ] Verify basic GitHub Actions checks, merge main, synchronize the local checkout and update Docker/database.
-- [ ] Perform a final production smoke test and report the app ready for hands-on review.
+- [x] Measure performance and confirm personal learning data stays local.
+- [x] Finish README, architecture notes and fresh screenshots using synthetic demonstration data.
+- [x] Verify basic GitHub Actions checks, merge main, synchronize the local checkout and update Docker/database.
+- [x] Perform a final production smoke test and report the app ready for hands-on review.

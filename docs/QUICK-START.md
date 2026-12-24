@@ -1,14 +1,22 @@
 # Quick start
 
-Run `./scripts/start.sh` from the repository, then open
-[localhost:3000](http://localhost:3000).
-Docker Desktop must be running. Startup rebuilds changed code, applies database
-migrations without resetting existing data, and waits for healthy services.
+1. Start Docker Desktop.
+2. Run `./scripts/start.sh` from the repository.
+3. Open [localhost:3000](http://localhost:3000).
 
-On the overview, add starter vocabulary or import a CSV, JSON, or `.xlsx` file.
-Use Word library to search or edit words, and Practice for a short recall session.
-Changes save automatically. Create a recovery backup from the overview to keep
-snapshots in `input/` and the Docker backup volume.
+Startup rebuilds changed code, migrates the database, installs the two bundled
+packs and waits for healthy services. Existing data stays in its Docker volume.
 
-See the [README](../README.md) for configuration, local development, tests,
-import/export compatibility, and data recovery.
+Start with **Play & learn** and a five-word mixed quest. Try **De or het?** for
+noun articles, **Write it out** for recall, or **Memory cards** for self-rating.
+Use free practice to explore more words without changing review dates. Leave a
+session whenever you need; Continue quest resumes its saved position.
+
+In **Word library**, search Dutch or English, star useful words, and open Details
+& practice to add your own sentence. Pause a word to keep it out of new sessions.
+
+In **Settings**, choose a daily goal and your device’s timezone, import words or
+create a complete recovery backup. Restoring a complete backup replaces data and
+requires typing `RESTORE`; ordinary imports merge and preserve progress.
+
+See the [README](../README.md) for configuration, source licenses and tests.
