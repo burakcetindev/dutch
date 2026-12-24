@@ -22,13 +22,16 @@
 
 ## Verification
 
-The full local suite passes 63 unit/filesystem/PostgreSQL checks and 18 browser/HTTP
+The full local suite passes 63 unit/filesystem/PostgreSQL checks and 84 browser/HTTP
 checks. Coverage includes imports, duplicate and stale writes, concurrent answers,
 scheduler state, daily rewards, session recovery, backups, invalid-restore rollback,
 public-pack installation, filters, navigation, typed corrections, article games and rapid typing under CPU throttling.
 
-Browser checks use Chromium at desktop/mobile sizes. Additional inspection covered
-320px, 390px, 768px and 1440px widths, dark appearance, reduced motion and screenshots.
+Browser checks cover Chromium, Firefox and WebKit at 320px, 768px and 1440px,
+with all seven screens in light and dark appearance. Chromium also covers 390px
+mobile geometry and CPU-throttled typing. Keyboard focus, reduced motion, every
+game mode, dropped-response retry, missions and complete recovery are exercised.
+See the [functional audit](FUNCTIONAL-AUDIT.md) for scope and follow-up fixes.
 Automated axe WCAG A/AA checks found no violations on the tested screens. Geometry
 checks verify no horizontal overflow and equal dashboard-card bounds. These checks
 complement visual inspection; they do not prove every assistive-technology workflow

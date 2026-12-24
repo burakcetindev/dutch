@@ -170,7 +170,7 @@ Other commands: `npm run db:import -- input/words.json`, `npm run db:seed`
 ## Checks and CI
 
 ```sh
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 ./scripts/test.sh
 npm run build
 npm audit --omit=dev
@@ -178,9 +178,15 @@ npm audit --omit=dev
 
 The full script creates a disposable PostgreSQL container on a random host port;
 it never uses the personal database. It runs privacy and module-size checks,
-ESLint, TypeScript, unit/database tests, and Chromium browser tests. Tests cover
+ESLint, TypeScript, 63 unit/database tests, and 84 browser/HTTP cases across
+Chromium, Firefox and WebKit. Tests cover
 concurrent saves, stale versions, retries, FSRS, game rewards, recovery rollback,
 imports, navigation, responsive geometry, reduced motion and automated WCAG checks.
+The [functional audit](docs/FUNCTIONAL-AUDIT.md) records the tested workflows and
+layout matrix. To run one browser spec with the same isolated database, use
+`./scripts/test.sh audit-data.spec.ts`. On macOS, the script gives Firefox a temporary
+app-data directory so it never uses your normal browser profile.
+
 All authored source modules must stay below 500 lines (`npm run check:structure`).
 
 [GitHub Actions](https://github.com/burakcetindev/dutch/actions) runs these checks,
