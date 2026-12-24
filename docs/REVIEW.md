@@ -22,7 +22,7 @@
 
 ## Verification
 
-The full local suite passes 59 unit/filesystem/PostgreSQL checks and 14 browser/HTTP
+The full local suite passes 63 unit/filesystem/PostgreSQL checks and 16 browser/HTTP
 checks. Coverage includes imports, duplicate and stale writes, concurrent answers,
 scheduler state, daily rewards, session recovery, backups, invalid-restore rollback,
 public-pack installation, filters, navigation, typed corrections, article games and rapid typing under CPU throttling.
@@ -87,3 +87,19 @@ Full recovery replaces the selected local profile after explicit confirmation.
 Import remains a preserving merge. The primary and mirror backup publications are
 separate atomic file operations, not a distributed transaction. Review events are
 retained when a word is deleted; a complete reset requires deliberate recovery.
+
+## Immersive learning follow-up
+
+Added a four-chapter A1–B2 passport, daily missions and goal stamps, persistent
+answer combos, contextual feedback, recalled-word browsing and focused one-word
+practice. The library prioritizes practical lessons and includes bilingual
+example recall cards, personal example editing, memory cues and review stages.
+The 313-card pack adds 160 original real-life situations. Approximate lesson
+levels stay separate from personal labels; editions update supplied content
+without replacing personal examples. JSON recovery includes combos and lesson
+metadata, with compatibility defaults for older version 2 backups.
+
+Transitions use the installed React/Next view-transition support, progressive
+CSS motion and finite decorative bursts. Text stays readable during card entry,
+and reduced-motion preferences disable decoration. Data checks compare all
+pre-existing personal fields privately before and after the live upgrade.

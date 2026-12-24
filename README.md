@@ -1,5 +1,7 @@
 # Woord — your Dutch adventure
 
+**Version 0.1.0** · [Release notes](docs/RELEASE-0.1.0.md)
+
 A private Dutch vocabulary app with playful challenges, spaced repetition, and a
 PostgreSQL database you control. No account or subscription required.
 
@@ -35,7 +37,7 @@ reuse the database volume and skip packs whose version is already installed.
 
 ![Practice modes](docs/images/practice.png)
 
-More views: [word library](docs/images/library.png), [progress](docs/images/progress.png),
+More views: [A1–B2 passport](docs/images/passport.png), [word library](docs/images/library.png), [progress](docs/images/progress.png),
 [mobile](docs/images/mobile.png), and [dark appearance](docs/images/dark.png).
 
 Due reviews come first, followed by new words up to your daily limit. FSRS-6
@@ -50,14 +52,31 @@ XP rewards the best effort for each word per local day, so repeated practice
 helps memory without farming points. A daily goal counts different words attempted.
 A mature schedule can earn the “Mastered” label; it does not certify fluency.
 
+## More ways to make words stick
+
+The **A1–B2 passport** opens practical chapters, shows how many words you have
+practised, and links directly into a lesson. Daily missions, a daily-goal stamp,
+saved answer combos and short celebrations make progress visible. The progress
+page has a clickable collection of words recalled correctly.
+
+The library starts with recommended real-life lessons. Each situation card has a
+Dutch sentence, its English translation, a memory cue, and **Try from memory**.
+Use **Practise this word** for a focused round. Editing an example saves your own
+version, which takes priority over supplied lesson examples and survives content
+updates. Personal meanings, notes, labels and review history remain intact.
+
+Navigation uses React view transitions where supported, with small card, button,
+favorite and reveal animations. Reduced-motion preferences disable decoration.
+
 ## Vocabulary and pronunciation
 
-Two offline packs ship with the app; overlapping lemmas merge:
+Three offline packs ship with the app; overlapping lemmas merge:
 
-| Pack           | Content                                                                                                                                       | Learning labels                                  |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| First steps    | 165 entries with bilingual examples and everyday topics                                                                                       | Approximate editorial CEFR groupings             |
-| Everyday Dutch | 4,000 frequency-selected Wiktionary lemmas; 2,285 noun articles; 1,090 bilingual examples; alternate meanings, plurals and IPA where supplied | Unassessed CEFR; separate corpus frequency bands |
+| Pack            | Content                                                                                                                                       | Learning labels                                                            |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| First steps     | 165 entries with bilingual examples and everyday topics                                                                                       | Approximate editorial CEFR groupings                                       |
+| Everyday Dutch  | 4,000 frequency-selected Wiktionary lemmas; 2,285 noun articles; 1,090 bilingual examples; alternate meanings, plurals and IPA where supplied | Unassessed CEFR; separate corpus frequency bands                           |
+| Real-life Dutch | 313 situation cards, including 160 newly written bilingual everyday situations and memory cues                                                | Approximate A1, A2, B1 and B2 lesson levels, separate from personal labels |
 
 Dictionary content comes from English Wiktionary through Kaikki/Wiktextract
 under **CC BY-SA 4.0**. Frequency ordering uses University of Leipzig corpus data

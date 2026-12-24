@@ -100,3 +100,19 @@ Dictionary content is shipped locally with provenance. Existing licensed human
 recordings are either bundled or fetched from Wikimedia only on playback; optional
 listening autoplay is explicit. No generated speech, advertising, analytics or
 external grading service is used.
+
+## Practical lessons and motion
+
+`usage` stores a versioned editorial lesson: approximate A1–B2 chapter, situation,
+bilingual example and cue. An optional personal example takes priority. Pack
+upgrades preserve that override and all original word labels and learning data.
+Library filters use the lesson level when present; passport counts are database
+aggregates. Recalled-word queries use the saved daily reward ledger.
+
+Sessions store current and best answer combos atomically with the answer event.
+Older recovery files default missing combo fields to zero. Session reads bypass
+the page cache so returning to a saved quest fetches its latest position.
+
+The shell uses React ViewTransition around route content with a progressive CSS
+fallback. Card, button, favorite, example and reward animations stay brief;
+reduced motion disables them. No generated audio or soundtrack was added.

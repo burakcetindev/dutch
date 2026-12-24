@@ -6,5 +6,7 @@
 - [x] Add interactive level trails, learned-word views and daily missions.
 - [x] Add persistent session combos and contextual answer feedback.
 - [x] Add route, card, button and celebration animations with reduced-motion support.
-- [ ] Verify persistence, import/export, game flows, geometry and accessibility.
-- [ ] Update documentation/screenshots after implementation, push main, verify CI and refresh Docker.
+- [x] Verify persistence, import/export, game flows, geometry and accessibility.
+- [x] Update documentation/screenshots after implementation, push main, verify CI and refresh Docker.
+
+- [x] Publish v0.1.0 and replace the previous GitHub release after final CI.

@@ -74,3 +74,19 @@ Recordings are unmodified. Attribution is also available in word details.
 does not bulk-download recordings. Preserve creator/license/source metadata and
 review source availability before publishing changes. Commons can rate-limit or
 remove files, so the interface reports playback failures without losing study data.
+
+## Real-life A1–B2 lessons
+
+The situation pack has 313 cards: 160 newly written everyday situations plus
+153 additional starter entries. The original Dutch situations, English
+translations and memory cues are supplied under CC BY 4.0. Raw editorial files
+are in `data/editorial/a1.tsv` through `b2.tsv`; regenerate the pack with
+`python3 scripts/build-situations.py`. Starter headword attribution above still
+applies. This pack does not claim to be an officially graded CEFR dictionary.
+
+Lesson labels are approximate editorial guides, stored separately from personal
+word labels. Existing broad starter bands retain their lower-band chapter unless
+one of the new situations provides a specific editorial lesson. New lesson
+editions can correct supplied content while retaining personal examples, notes,
+translations and review schedules. Missing dictionary examples remain empty;
+these original lessons are an additional, identified source of context.

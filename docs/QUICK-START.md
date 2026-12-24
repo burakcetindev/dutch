@@ -4,7 +4,7 @@
 2. Run `./scripts/start.sh` from the repository.
 3. Open [localhost:3000](http://localhost:3000).
 
-Startup rebuilds changed code, migrates the database, installs the two bundled
+Startup rebuilds changed code, migrates the database, installs the three bundled
 packs and waits for healthy services. Existing data stays in its Docker volume.
 
 Start with **Play & learn** and a five-word mixed quest. Try **De or het?** for
