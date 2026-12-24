@@ -1,3 +1,4 @@
+import { VideoExamples } from '@/src/features/video/VideoExamples';
 import { PronunciationMenu } from '@/src/features/pronunciation/PronunciationMenu';
 import { ArrowRightLeft, BookOpen } from 'lucide-react';
 import type { WordPair } from '@/types/learning';
@@ -75,6 +76,7 @@ export function TranslationReveal({
         </div>
       )}
       <PronunciationMenu word={pair?.dutch} sentence={example?.nl} audio={pair?.audio} />
+      {pair && <VideoExamples word={pair.dutch} />}
       {!!contrast?.length && (
         <details className="contrast-list">
           <summary>Compare the other choices</summary>

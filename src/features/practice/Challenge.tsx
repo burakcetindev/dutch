@@ -4,6 +4,7 @@ import { Volume2, ArrowRight, Eye, Check, X } from 'lucide-react';
 import { AnswerResult, Grade, StudySession } from '@/types/learning';
 import { playRecording, stopPronunciation } from '@/src/features/pronunciation/playback';
 import { PronunciationMenu } from '@/src/features/pronunciation/PronunciationMenu';
+import { SentenceTiles } from './SentenceTiles';
 import { TranslationReveal } from './TranslationReveal';
 import { Celebration } from './Celebration';
 import { levelLabel } from '@/lib/learning/labels';
@@ -11,6 +12,8 @@ const titles = {
   recall: 'LET YOUR MEMORY DO ITS THING',
   typing: 'HOW DO YOU SAY THIS IN DUTCH?',
   choice: 'FIND THE DUTCH WORD',
+  meaning: 'FIND THE ENGLISH MEANING',
+  order: 'BUILD THE DUTCH SENTENCE',
   article: 'EVERY NOUN HAS A LITTLE COMPANION',
   listening: 'LISTEN, THEN WRITE IT IN DUTCH',
   cloze: 'ONE LITTLE WORD IS MISSING',
@@ -39,7 +42,7 @@ export function Challenge({
   const question = session.question!;
   const audioOwner = useRef(Symbol('listening'));
   const dutchPrompt =
-    question.kind === 'article' ||
+    ['article', 'meaning'].includes(question.kind) ||
     (question.kind === 'recall' && session.options.direction === 'nl-en');
   const [answer, setAnswer] = useState('');
   const [audioError, setAudioError] = useState('');
@@ -172,12 +175,15 @@ export function Challenge({
             </small>
           </form>
         )}
+        {!feedback && question.tiles && (
+          <SentenceTiles tiles={question.tiles} disabled={busy || !!error} onAnswer={onAnswer} />
+        )}
         {!feedback && question.choices && (
           <div className={`choice-grid ${question.kind === 'article' ? 'article-choices' : ''}`}>
             {question.choices.map((choice, index) => (
               <button key={choice} disabled={busy || !!error} onClick={() => onAnswer(choice)}>
                 <span>{String.fromCharCode(65 + index)}</span>
-                <strong lang="nl">{choice}</strong>
+                <strong lang={question.kind === 'meaning' ? 'en' : 'nl'}>{choice}</strong>
               </button>
             ))}
           </div>
@@ -196,7 +202,10 @@ export function Challenge({
               <span
                 className="correct-answer"
                 lang={
-                  question.kind === 'recall' && session.options.direction === 'nl-en' ? 'en' : 'nl'
+                  question.kind === 'meaning' ||
+                  (question.kind === 'recall' && session.options.direction === 'nl-en')
+                    ? 'en'
+                    : 'nl'
                 }
               >
                 {feedback.expected}

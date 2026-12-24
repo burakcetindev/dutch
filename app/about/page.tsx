@@ -81,16 +81,16 @@ export default function AboutPage() {
           under its BSD license. Source revisions and license texts ship with the project.
         </p>
         <p>
-          Pronunciation uses existing human recordings from Wikimedia Commons. Each recording has
-          its own source, creator and license in the word details. Some common recordings are
-          bundled; others load online when played. Optional automatic playback in listening mode can
-          be enabled in Settings.
+          Pronunciation uses installed Dutch device voices and existing human recordings from
+          Wikimedia Commons. Each recording has its own source, creator and license in the word
+          details. Some common recordings are bundled; others load online when played. Optional
+          automatic playback in listening mode can be enabled in Settings.
         </p>
         <h2>Your learning stays local.</h2>
         <p>
           Words, personal notes, schedules, XP, badges and sessions live in your PostgreSQL
           database. This app has one shared learner profile. Docker exposes it only on your
-          computer. There are no ads, accounts, analytics, or external grading services.
+          computer. Woord has no accounts, analytics, or external grading services.
         </p>
         <p>
           Settings lets you import words, download a complete recovery JSON, export a CSV, and
@@ -100,6 +100,22 @@ export default function AboutPage() {
         <Link className="button primary" href="/practice">
           Find your next little win <ArrowUpRight size={16} />
         </Link>
+        <section>
+          <h2>Video examples</h2>
+          <p>
+            Woord loads YouGlish or the Easy Dutch YouTube player when you open a video. YouGlish
+            receives the Dutch search term. The providers handle playback under their own policies.
+          </p>
+          <p>
+            <a className="text-link" href="https://www.youtube.com/t/terms">
+              YouTube Terms of Service
+            </a>
+            {' · '}
+            <a className="text-link" href="https://policies.google.com/privacy">
+              Google Privacy Policy
+            </a>
+          </p>
+        </section>
       </article>
     </>
   );

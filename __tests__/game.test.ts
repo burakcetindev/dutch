@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { normalizeAnswer } from '@/lib/learning/labels';
-import { gradeAnswer, makeStudyItem } from '@/lib/learning/exercises';
+import { gradeAnswer, makeStudyItem, mixExercises } from '@/lib/learning/exercises';
 import { levelProgress, localDay, streaks } from '@/lib/learning/achievements';
 import { scheduleFSRS, reviewIntervals } from '@/lib/learning/scheduler';
 import { validateWords } from '@/lib/validation';
@@ -95,4 +95,40 @@ test('a noun with genuinely variable gender accepts either recorded article', ()
   );
   expect(gradeAnswer(item, 'de fiets').correct).toBe(true);
   expect(gradeAnswer(item, 'het fiets').correct).toBe(true);
+});
+
+test('sentence tiles accept only the assembled Dutch sentence, even with repeated words', () => {
+  const withExample = {
+    ...word,
+    example: { nl: 'Ik ga met de fiets door de stad.', en: 'I cycle through town.' },
+  };
+  const item = makeStudyItem(withExample, { mode: 'order', size: 1, direction: 'en-nl' }, 45, []);
+  expect(item.prompt).toBe(withExample.example.en);
+  expect(item.tiles).toHaveLength(8);
+  expect(item.tiles?.filter((tile) => tile === 'de')).toHaveLength(2);
+  expect(item.tiles?.join(' ')).not.toBe(item.answer);
+  expect(gradeAnswer(item, withExample.example.nl).correct).toBe(true);
+  expect(gradeAnswer(item, 'Ik ga door de fiets met de stad.').correct).toBe(false);
+});
+
+test('English choice keeps one correct meaning and mixed decks spread out formats', () => {
+  const candidates = [
+    word,
+    { ...word, id: 'moped', dutch: 'bromfiets', english: 'moped' },
+    { ...word, id: 'scooter', dutch: 'scooter', english: 'moped' },
+    { ...word, id: 'boat', dutch: 'boot', english: 'boat' },
+  ];
+  const options = { mode: 'meaning', size: 4, direction: 'nl-en' } as const;
+  const item = makeStudyItem(word, options, 0, candidates);
+  expect(item.prompt).toBe('de fiets');
+  expect(item.choices).toEqual(['bicycle', 'boat', 'moped']);
+  const mixed = mixExercises(
+    candidates,
+    { ...options, mode: 'mixed' },
+    candidates,
+    new Map([[word.id, 'choice']]),
+    7,
+  );
+  expect(mixed[0].kind).not.toBe('choice');
+  expect(new Set(mixed.map((challenge) => challenge.kind)).size).toBe(4);
 });

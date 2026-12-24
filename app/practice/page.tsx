@@ -3,10 +3,10 @@ import { Suspense, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight, Play, RotateCcw, Sparkles } from 'lucide-react';
-import { StudyMode, StudySession } from '@/types/learning';
+import { studyModes, StudyMode, StudySession } from '@/types/learning';
 import { useVocabulary } from '@/src/components/VocabularyProvider';
 import { requestJSON } from '@/src/hooks/useRemote';
-import { ModePicker } from '@/src/features/practice/ModePicker';
+import { ModePicker, modeDefinitions } from '@/src/features/practice/ModePicker';
 import { StudyPlayer } from '@/src/features/practice/StudyPlayer';
 import { levelLabel } from '@/lib/learning/labels';
 function Practice() {
@@ -14,9 +14,7 @@ function Practice() {
   const router = useRouter();
   const { overview, invalidate } = useVocabulary();
   const [mode, setMode] = useState<StudyMode>(
-    ['mixed', 'recall', 'typing', 'choice', 'article', 'cloze', 'listening'].includes(
-      params.get('mode') || '',
-    )
+    studyModes.some((option) => option === params.get('mode'))
       ? (params.get('mode') as StudyMode)
       : 'mixed',
   );
@@ -142,7 +140,8 @@ function Practice() {
                 <h2>A fresh way to remember</h2>
               </div>
               <span className="soft-tag">
-                <Sparkles size={14} />6 ways to learn + a mixed quest
+                <Sparkles size={14} />
+                {modeDefinitions.length - 1} ways to learn + a mixed quest
               </span>
             </div>
             <ModePicker

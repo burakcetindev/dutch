@@ -9,7 +9,9 @@ import { useVocabulary } from '@/src/components/VocabularyProvider';
 
 const exercises: Record<ExerciseKind, string> = {
   article: 'Article',
-  choice: 'Choice',
+  choice: 'Dutch choice',
+  meaning: 'English choice',
+  order: 'Sentence order',
   cloze: 'Fill the gap',
   listening: 'Listening',
   recall: 'Recall',

@@ -7,6 +7,8 @@ const modes = [
   ['typing', 'Write it out'],
   ['article', 'De or het?'],
   ['cloze', 'Fill the gap'],
+  ['meaning', 'Find the meaning'],
+  ['order', 'Build a sentence'],
   ['listening', 'Listen closely'],
 ] as const;
 test.beforeAll(async ({ request }) => {
@@ -40,7 +42,20 @@ for (const [mode, title] of modes)
       await page.getByRole('button', { name: /3 · Got it/ }).click();
     } else if (question.kind === 'choice')
       await page.locator('.choice-grid button').filter({ hasText: 'de fiets' }).click();
-    else if (question.kind === 'article')
+    else if (question.kind === 'meaning')
+      await page.locator('.choice-grid button').filter({ hasText: 'bicycle' }).click();
+    else if (question.kind === 'order') {
+      expect(question.answer).toBeUndefined();
+      const bank = page.getByRole('group', { name: 'Available words' });
+      for (const tile of 'Ik ga met de fiets naar mijn werk.'.split(' ')) {
+        await bank
+          .getByRole('button', { name: tile, exact: true })
+          .and(bank.locator('button[aria-disabled="false"]:enabled'))
+          .first()
+          .click();
+      }
+      await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+    } else if (question.kind === 'article')
       await page.getByRole('button', { name: 'A de', exact: true }).click();
     else {
       const label = question.kind === 'typing' ? 'de fiets' : mode === 'listening' ? 'de' : 'fiets';

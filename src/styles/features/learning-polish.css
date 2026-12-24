@@ -264,3 +264,126 @@
   color: inherit;
   margin: 0;
 }
+
+.sentence-builder {
+  display: grid;
+  gap: 12px;
+  max-width: 660px;
+  margin: 20px auto 0;
+}
+
+.built-sentence,
+.sentence-bank,
+.sentence-actions,
+.video-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.built-sentence {
+  min-height: 60px;
+  padding: 10px;
+  align-items: center;
+  background: var(--violet-soft);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.sentence-actions {
+  justify-content: flex-end;
+}
+
+.sentence-tile {
+  min-height: 38px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 5px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 2px 0 var(--line);
+}
+
+.sentence-tile[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.sentence-tile:not(:disabled):not([aria-disabled='true']):hover,
+.video-sources button[aria-pressed='true'] {
+  border-color: var(--violet);
+  background: var(--violet-soft);
+  color: var(--violet-dark);
+}
+
+.video-trigger {
+  justify-self: start;
+}
+
+.word-experience > .video-trigger {
+  margin-bottom: 10px;
+}
+
+.video-dialog {
+  width: min(820px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: var(--learning-radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.video-dialog::backdrop {
+  background: #100a1bb8;
+}
+
+.video-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.video-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: 12px;
+  background: var(--soft);
+}
+
+.video-player-word {
+  height: clamp(410px, 64dvh, 570px);
+}
+
+.video-fallback {
+  margin-top: 10px;
+}
+
+.video-fallback a {
+  text-decoration: underline;
+}
+
+@media (min-width: 1120px) {
+  .mode-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .built-sentence .sentence-tile,
+  .video-dialog[open] {
+    animation: learning-reveal 220ms ease-out both;
+  }
+}

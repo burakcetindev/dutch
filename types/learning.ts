@@ -1,6 +1,17 @@
 import { VocabularyWord } from './vocabulary';
 export type Grade = 'again' | 'hard' | 'good' | 'easy';
-export type ExerciseKind = 'recall' | 'typing' | 'choice' | 'article' | 'listening' | 'cloze';
+export const exerciseKinds = [
+  'recall',
+  'typing',
+  'choice',
+  'meaning',
+  'article',
+  'listening',
+  'cloze',
+  'order',
+] as const;
+export type ExerciseKind = (typeof exerciseKinds)[number];
+export const studyModes = ['mixed', ...exerciseKinds] as const;
 export type StudyMode = 'mixed' | ExerciseKind;
 export interface LearnerSettings {
   dailyGoal: number;
@@ -33,6 +44,7 @@ export interface StudyItem {
   prompt: string;
   answer: string;
   choices?: string[];
+  tiles?: string[];
   contrast?: WordPair[];
   sentence?: string;
 }
@@ -41,6 +53,7 @@ export interface PublicQuestion {
   kind: ExerciseKind;
   prompt: string;
   choices?: string[];
+  tiles?: string[];
   sentence?: string;
   level: string;
   pos: string;

@@ -1,3 +1,4 @@
+import { exerciseKinds } from '@/types/learning';
 import { PoolClient } from 'pg';
 import { mapWord, vocabularyColumns, vocabularyRepository } from '@/lib/repository';
 import { validateWords, ValidationError } from '@/lib/validation';
@@ -132,15 +133,21 @@ export async function restoreArchive(input: unknown, confirmation: unknown) {
     for (const item of session.items) {
       validateWords([item.word]);
       if (
-        !['recall', 'typing', 'choice', 'article', 'cloze', 'listening'].includes(item.kind) ||
+        !exerciseKinds.includes(item.kind) ||
         (item.choices !== undefined &&
           (!Array.isArray(item.choices) ||
             item.choices.length > 4 ||
             item.choices.some(
               (choice: unknown) => typeof choice !== 'string' || choice.length > 512,
             ))) ||
-        (['choice', 'article'].includes(item.kind) && (!item.choices || item.choices.length < 2)) ||
+        (['choice', 'meaning', 'article'].includes(item.kind) &&
+          (!item.choices || item.choices.length < 2)) ||
         (item.kind === 'listening' && !item.word.audio) ||
+        (item.kind === 'order' &&
+          (!Array.isArray(item.tiles) ||
+            item.tiles.length < 4 ||
+            item.tiles.length > 10 ||
+            item.tiles.some((tile: unknown) => typeof tile !== 'string' || tile.length > 180))) ||
         (item.sentence !== undefined &&
           (typeof item.sentence !== 'string' || item.sentence.length > 10000))
       )

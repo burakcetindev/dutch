@@ -5,6 +5,7 @@ import { mapWord, vocabularyColumns } from '@/lib/repository';
 import { ValidationError, levels } from '@/lib/validation';
 import { ConflictError } from '@/lib/repository';
 import {
+  studyModes,
   StudyItem,
   StudyOptions,
   StudySession,
@@ -30,11 +31,7 @@ export function studyOptions(input: unknown): StudyOptions {
   if (!input || typeof input !== 'object' || Array.isArray(input))
     throw new ValidationError('Choose valid study options.');
   const raw = input as Record<string, unknown>;
-  if (
-    !['mixed', 'recall', 'typing', 'choice', 'article', 'listening', 'cloze'].includes(
-      String(raw.mode),
-    )
-  )
+  if (!studyModes.some((mode) => mode === raw.mode))
     throw new ValidationError('Choose a study mode.');
   const size = raw.size ?? 10;
   if (!Number.isInteger(size) || Number(size) < 1 || Number(size) > 30)
@@ -81,6 +78,7 @@ async function publicSession(row: QueryResultRow): Promise<StudySession> {
       kind: item.kind,
       prompt: item.prompt,
       choices: item.choices,
+      tiles: item.tiles,
       sentence: item.sentence,
       pos: item.word.pos,
       level: item.word.usage?.level || item.word.level,
@@ -226,7 +224,7 @@ export async function answerSession(input: {
       wordLabel(word) === wordLabel(item.word) &&
       word.english === item.word.english &&
       JSON.stringify(word.usage) === JSON.stringify(item.word.usage) &&
-      (item.kind !== 'cloze' || word.example?.nl === item.word.example?.nl);
+      (!['cloze', 'order'].includes(item.kind) || word.example?.nl === item.word.example?.nl);
     let nextReview: string | undefined;
     if (scheduled && word) {
       const next = await scheduleFSRS(word, judged.grade);

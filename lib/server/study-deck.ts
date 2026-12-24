@@ -1,7 +1,12 @@
 import type { PoolClient } from 'pg';
 import type { StudyItem, StudyOptions } from '@/types/learning';
 import { mapWord, vocabularyColumns } from '@/lib/repository';
-import { clozeSentence, makeStudyItem, mixedModeCount, variedMode } from '@/lib/learning/exercises';
+import {
+  clozeSentence,
+  makeStudyItem,
+  mixExercises,
+  sentenceForOrdering,
+} from '@/lib/learning/exercises';
 
 /** Select available words and snapshot a varied set of supported exercises. */
 export async function buildDeck(
@@ -35,7 +40,7 @@ export async function buildDeck(
   if (options.mode === 'article')
     clauses.push("(article IN ('de','het') OR pos ~ '^noun[ ,·]+(de|het)( |$|,)')");
   if (options.mode === 'listening') clauses.push('audio IS NOT NULL');
-  if (options.mode === 'cloze')
+  if (options.mode === 'cloze' || options.mode === 'order')
     clauses.push(
       "coalesce(usage->'personalExample'->>'nl',usage->'example'->>'nl',example_nl,'') <> ''",
     );
@@ -53,6 +58,7 @@ export async function buildDeck(
   const chosen = result.rows
     .map(mapWord)
     .filter((word) => options.mode !== 'cloze' || clozeSentence(word))
+    .filter((word) => options.mode !== 'order' || sentenceForOrdering(word))
     .filter((word) => options.cram || word.progress !== 'new' || newCount++ < newLimit)
     .slice(0, options.size);
   if (!chosen.length) return [];
@@ -67,13 +73,11 @@ export async function buildDeck(
           [chosen.map((word) => word.id)],
         )
       : { rows: [] };
-  const previousKinds = new Map(recent.rows.map((row) => [row.word_id, row.exercise]));
-  const offset = options.mode === 'mixed' ? Math.floor(Math.random() * mixedModeCount) : 0;
-  return chosen.map((word, index) => {
-    const mode =
-      options.mode === 'mixed'
-        ? variedMode(word, index + offset, previousKinds.get(word.id))
-        : options.mode;
-    return makeStudyItem(word, { ...options, mode }, index, distractors);
-  });
+  const previousKinds = new Map<string, string>(
+    recent.rows.map((row) => [row.word_id, row.exercise]),
+  );
+  const seed = Math.floor(Math.random() * 10000);
+  return options.mode === 'mixed'
+    ? mixExercises(chosen, options, distractors, previousKinds, seed)
+    : chosen.map((word, index) => makeStudyItem(word, options, seed + index, distractors));
 }

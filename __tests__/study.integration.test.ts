@@ -143,7 +143,7 @@ integration('Persistent learning game and complete recovery', () => {
       randomUUID(),
     )) as StudySession;
     expect(mixed.question?.wordId).toBe(words[0].id);
-    expect(['choice', 'recall', 'typing']).toContain(mixed.question?.kind);
+    expect(['choice', 'meaning', 'recall', 'typing']).toContain(mixed.question?.kind);
   });
   test('word history counts successful days once and keeps the latest lapse visible', async () => {
     const ids = [words[0].id];

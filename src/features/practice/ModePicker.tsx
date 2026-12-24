@@ -6,6 +6,8 @@ import {
   Headphones,
   TextCursorInput,
   Shuffle,
+  Languages,
+  Puzzle,
 } from 'lucide-react';
 import { StudyMode } from '@/types/learning';
 export const modeDefinitions = [
@@ -50,6 +52,20 @@ export const modeDefinitions = [
     description: 'Find the missing word in a real sentence.',
     icon: TextCursorInput,
     color: 'sky',
+  },
+  {
+    id: 'meaning',
+    title: 'Find the meaning',
+    description: 'Read Dutch and choose its English meaning.',
+    icon: Languages,
+    color: 'mint',
+  },
+  {
+    id: 'order',
+    title: 'Build a sentence',
+    description: 'Put Dutch word tiles in the right order.',
+    icon: Puzzle,
+    color: 'rose',
   },
   {
     id: 'listening',

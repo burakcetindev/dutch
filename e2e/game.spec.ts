@@ -254,7 +254,13 @@ test('a complete mixed quest keeps typed answers and advances every game step', 
     );
     if (await page.locator('.choice-grid button').count())
       await page.locator('.choice-grid button').first().click();
-    else if (await page.getByRole('button', { name: 'Reveal answer', exact: true }).count()) {
+    else if (await page.getByRole('group', { name: 'Available words' }).count()) {
+      const tiles = page
+        .getByRole('group', { name: 'Available words' })
+        .locator('button[aria-disabled="false"]:enabled');
+      while (await tiles.count()) await tiles.first().click();
+      await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+    } else if (await page.getByRole('button', { name: 'Reveal answer', exact: true }).count()) {
       await page.getByRole('button', { name: 'Reveal answer', exact: true }).click();
       await page.getByRole('button', { name: /3 · Got it/ }).click();
     } else {

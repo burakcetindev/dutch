@@ -1,4 +1,5 @@
 'use client';
+import { VideoExamples } from '@/src/features/video/VideoExamples';
 import { contextExample } from '@/lib/learning/context';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -45,6 +46,7 @@ export function WordExperience({ word }: { word: VocabularyWord }) {
         sentence={flipped ? undefined : example?.nl}
         audio={word.audio}
       />
+      <VideoExamples word={word.dutch} />
       <div className="situation-caption">
         <span>{word.usage?.situation || 'IN EVERYDAY DUTCH'}</span>
         {word.usage && <small>{word.usage.level} lesson</small>}
