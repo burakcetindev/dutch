@@ -6,6 +6,8 @@ export type CEFRLevel =
 export type ProgressStatus = 'new' | 'learning' | 'mastered';
 
 export interface WordUsage {
+  personalExample?: { nl: string; en: string };
+  edition?: number;
   meaning: string;
   level: 'A1' | 'A2' | 'B1' | 'B2';
   situation: string;

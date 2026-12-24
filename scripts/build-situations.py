@@ -7,23 +7,24 @@ root = Path('public/data')
 known = {w['dutch']: w for file in (root/'lexicon').glob('words-*.json') for w in json.loads(file.read_text())}
 starter = json.loads((root/'starter.json').read_text())['vocabulary']
 known.update({w['dutch']: w for w in starter})
+NOUNS = {'de kassabon','de huurprijs','het voorstel','de borg','het huurcontract','de zorgverzekering','het eigen risico','de opzegtermijn','het standpunt','het uitgangspunt','de haalbaarheid','het misverstand','de aansprakelijkheid','het bezwaarschrift','de tegemoetkoming','de duurzaamheid','de afweging'}
 words = {}
 for w in starter:
     if not w.get('example',{}).get('en'): continue
-    level = w['level'] if w['level'] in ['A1','A2','B1','B2'] else 'A1'
+    level = w['level'].split('-')[0] if w['level'].split('-')[0] in ['A1','A2','B1','B2'] else 'A1'
     article = re.search(r'^noun[ ,·]+(de|het)\b',w.get('pos',''))
-    words[w['dutch']] = {**w, **({'article':article.group(1)} if article else {}),'usage':{'meaning':w['english'],'level':level,'situation':w['categories'][0], 'example':w['example'],'cue':'Say the whole sentence, then change one detail to make it about your day.'}}
+    words[w['dutch']] = {**w, **({'article':article.group(1)} if article else {}),'usage':{'edition':4,'meaning':w['english'],'level':level,'situation':w['categories'][0], 'example':w['example'],'cue':'Say the whole sentence, then change one detail to make it about your day.'}}
 for level in ['a1','a2','b1','b2']:
     rows = (Path('data/editorial')/(level+'.tsv')).read_text().splitlines()
     if len(rows) != 40: raise ValueError(f'{level}: expected 40 original situations')
     for row in rows:
         raw, english, topic, situation, nl, en = row.split('|')
-        article = raw.split(' ')[0] if raw.startswith(('de ','het ')) else None
+        article = raw.split(' ')[0] if raw in NOUNS else None
         dutch = raw.split(' ',1)[1] if article else raw
         existing = known.get(dutch,{})
         cue = f'Learn “{raw}” as a chunk. Cover the Dutch, recall it from the English, then say your own version.'
         if article: cue = f'Keep “{article} {dutch}” together. Recall the article before the noun.'
-        words[dutch] = {'id':'situations-'+dutch.replace(' ','-'),'dutch':dutch,'english':english,'pos':existing.get('pos','expression' if ' ' in dutch else 'word'),'level':level.upper(),'categories':[topic], 'progress':'new','article':article or existing.get('article'),'example':{'nl':nl,'en':en}, 'usage':{'meaning':english,'level':level.upper(),'situation':situation,'example':{'nl':nl,'en':en},'cue':cue},'source':{'id':'woord-situations-1','url':'https://github.com/burakcetindev/dutch/tree/main/data/editorial','license':'CC-BY-4.0','attribution':'Original editorial situations and English translations for Woord. Approximate learning levels.'}}
+        words[dutch] = {'id':'situations-'+dutch.replace(' ','-'),'dutch':dutch,'english':english,'pos':'noun' if article else existing.get('pos','expression' if ' ' in dutch else 'word'),'level':level.upper(),'categories':[topic], 'progress':'new','article':article or existing.get('article'),'example':{'nl':nl,'en':en}, 'usage':{'edition':4,'meaning':english,'level':level.upper(),'situation':situation,'example':{'nl':nl,'en':en},'cue':cue},'source':{'id':'woord-situations-1','url':'https://github.com/burakcetindev/dutch/tree/main/data/editorial','license':'CC-BY-4.0','attribution':'Original editorial situations and English translations for Woord. Approximate learning levels.'}}
 cues = {
  'voorstellen':'In an introduction: ik stel me voor. For a suggestion: ik stel voor. The context changes the meaning.',
  'overstappen':'A separable verb: ik stap over. Keep the two parts together in your memory.',
@@ -53,6 +54,6 @@ items=list(words.values()); files=[]
 for offset in range(0,len(items),100):
     name=f'words-{offset//100+1:02d}.json';files.append(name)
     (output/name).write_text('[\n'+',\n'.join(json.dumps(w,ensure_ascii=False,separators=(',',':')) for w in items[offset:offset+100])+'\n]\n')
-manifest={'id':'situations','version':'1','count':len(items),'withExamples':len(items),'withArticles':sum(bool(w.get('article')) for w in items),'files':files,'originalSituations':160,'levels':{level:sum(w['usage']['level']==level for w in items) for level in ['A1','A2','B1','B2']}}
+manifest={'id':'situations','version':'4','count':len(items),'withExamples':len(items),'withArticles':sum(bool(w.get('article')) for w in items),'files':files,'originalSituations':160,'levels':{level:sum(w['usage']['level']==level for w in items) for level in ['A1','A2','B1','B2']}}
 (output/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 print(manifest)

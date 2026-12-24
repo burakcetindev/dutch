@@ -1,3 +1,4 @@
+import { contextExample } from '@/lib/learning/context';
 import { QueryResultRow } from 'pg';
 import { randomUUID } from 'crypto';
 import { mapWord, vocabularyColumns } from '@/lib/repository';
@@ -86,7 +87,7 @@ async function publicSession(row: QueryResultRow): Promise<StudySession> {
     };
     if (row.revealed && item.kind === 'recall') {
       question.answer = item.answer;
-      question.example = item.word.usage?.example || item.word.example;
+      question.example = contextExample(item.word);
       question.intervals = row.options.cram
         ? { again: 'Practice', hard: 'Practice', good: 'Practice', easy: 'Practice' }
         : await reviewIntervals(item.word);
@@ -303,7 +304,7 @@ export async function answerSession(input: {
       wordId: item.word.id,
       correct: judged.correct,
       expected: item.answer,
-      example: item.word.usage?.example || item.word.example,
+      example: contextExample(item.word),
       situation: item.word.usage?.situation,
       cue: item.word.usage?.cue,
       explanation:

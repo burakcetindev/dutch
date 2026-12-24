@@ -76,7 +76,21 @@ export function validateUpdates(input: unknown): Partial<VocabularyWord> {
     const usage = raw.usage as Record<string, any>;
     if (!['A1', 'A2', 'B1', 'B2'].includes(usage.level))
       throw new ValidationError('Invalid lesson level.');
+    if (
+      usage.edition !== undefined &&
+      (!Number.isInteger(usage.edition) || usage.edition < 1 || usage.edition > 10000)
+    )
+      throw new ValidationError('Invalid lesson edition.');
     result.usage = {
+      ...(usage.edition !== undefined ? { edition: usage.edition } : {}),
+      ...(usage.personalExample
+        ? {
+            personalExample: {
+              nl: text(usage.personalExample.nl, 'Personal Dutch example', 10000),
+              en: text(usage.personalExample.en, 'Personal English example', 10000),
+            },
+          }
+        : {}),
       level: usage.level,
       meaning: text(usage.meaning, 'Lesson meaning', 512, true),
       situation: text(usage.situation, 'Situation', 120, true),

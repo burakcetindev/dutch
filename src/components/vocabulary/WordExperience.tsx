@@ -1,4 +1,5 @@
 'use client';
+import { contextExample } from '@/lib/learning/context';
 import { useState } from 'react';
 import Link from 'next/link';
 import { Lightbulb, RotateCcw, ArrowRight, CalendarClock } from 'lucide-react';
@@ -7,7 +8,7 @@ import { lemma } from '@/lib/learning/labels';
 export function WordExperience({ word }: { word: VocabularyWord }) {
   const [now] = useState(() => Date.now());
   const [flipped, setFlipped] = useState(false);
-  const example = word.usage?.example || word.example;
+  const example = contextExample(word);
   const stage =
     word.progress === 'mastered'
       ? 3
@@ -75,6 +76,11 @@ export function WordExperience({ word }: { word: VocabularyWord }) {
             <Lightbulb size={14} />A little memory cue
           </summary>
           <p>{word.usage.cue}</p>
+          <small>
+            {word.usage.personalExample
+              ? 'Your saved example'
+              : 'Original Woord lesson · CC BY 4.0'}
+          </small>
         </details>
       )}
       <div className="memory-stage">

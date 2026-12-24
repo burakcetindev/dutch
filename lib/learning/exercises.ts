@@ -1,10 +1,11 @@
+import { contextExample } from '@/lib/learning/context';
 import { StudyItem, StudyOptions, ExerciseKind, Grade } from '@/types/learning';
 import { VocabularyWord } from '@/types/vocabulary';
 import { articleFor, lemma, normalizeAnswer, wordLabel } from './labels';
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function clozeSentence(word: VocabularyWord) {
-  const example = word.usage?.example || word.example;
+  const example = contextExample(word);
   if (!example?.nl || example.nl.length > 600) return undefined;
   const pattern = new RegExp(`(^|[^\\p{L}])${escape(lemma(word))}(?=$|[^\\p{L}])`, 'iu');
   return pattern.test(example.nl) ? example.nl.replace(pattern, '$1_____') : undefined;

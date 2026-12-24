@@ -65,3 +65,15 @@ test('real-life lessons provide four levels, bilingual context, memory cues and 
   ).toBe(true);
   expect(parseCSV(vocabularyCSV(lessons))[0].usage).toEqual(lessons[0].usage);
 });
+test('subject-pronoun expressions remain intact and are not taught as noun gender', () => {
+  const manifest = JSON.parse(readFileSync('public/data/situations/manifest.json', 'utf8'));
+  const words = manifest.files.flatMap((file: string) =>
+    parseJSON(readFileSync(`public/data/situations/${file}`, 'utf8')),
+  );
+  for (const dutch of ['het gaat goed', 'het regent', 'het liefst', 'de weg vragen']) {
+    const word = words.find((item: any) => item.dutch === dutch);
+    expect(word).toBeDefined();
+    expect(word.article).toBeUndefined();
+    expect(word.pos).toBe('expression');
+  }
+});

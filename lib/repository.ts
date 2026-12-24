@@ -67,8 +67,19 @@ export function mergeWord(existing: VocabularyWord, incoming: VocabularyWord): V
       : [];
   return {
     ...existing,
-    usage: existing.usage || incoming.usage,
-    pos: existing.pos || incoming.pos,
+    usage:
+      incoming.usage && (incoming.usage.edition || 0) > (existing.usage?.edition || 0)
+        ? {
+            ...incoming.usage,
+            ...(existing.usage?.personalExample
+              ? { personalExample: existing.usage.personalExample }
+              : {}),
+          }
+        : existing.usage || incoming.usage,
+    pos:
+      existing.pos === 'word' && existing.packId === 'situations'
+        ? incoming.pos || existing.pos
+        : existing.pos || incoming.pos,
     forms:
       existing.forms || incoming.forms
         ? { ...(incoming.forms || {}), ...(existing.forms || {}) }

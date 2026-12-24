@@ -30,7 +30,7 @@
 }
 .pack-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 .pack-card {
@@ -78,10 +78,12 @@
   padding: 27px;
 }
 .pack-body h2 {
+  min-height: 84px;
   font-size: 27px;
   margin: 10px 0;
 }
 .pack-body > p {
+  min-height: 44px;
   font-size: 12px;
   color: var(--muted);
   line-height: 1.8;
@@ -106,6 +108,7 @@
   margin-bottom: 4px;
 }
 .pack-body > .pack-license {
+  min-height: 30px;
   font-size: 9px;
   margin: 0 0 20px;
 }
@@ -175,4 +178,15 @@
 }
 .prose-panel > .button {
   margin-top: 19px;
+}
+
+@media (max-width: 1100px) {
+  .pack-grid {
+    grid-template-columns: 1fr;
+  }
+  .pack-body h2,
+  .pack-body > p,
+  .pack-body > .pack-license {
+    min-height: 0;
+  }
 }

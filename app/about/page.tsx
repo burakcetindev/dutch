@@ -1,3 +1,4 @@
+import { version } from '@/package.json';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 export default function AboutPage() {
@@ -33,6 +34,20 @@ export default function AboutPage() {
           difficulty. Dictionary senses can be broader than the one you need; edit your translation
           and notes to fit your context. “Mastered” marks a mature review schedule, not certified
           fluency.
+        </p>
+        <small>Woord v{version}</small>
+        <h2>Learn in real situations.</h2>
+        <p>
+          The real-life learning trail includes 313 practical cards across A1, A2, B1 and B2,
+          including 160 newly written situations with English translations. Lesson levels are
+          approximate editorial guides. They stay separate from your personal labels. Try a sentence
+          from memory, save your own version, or jump into one-word practice.
+        </p>
+        <p>
+          Daily missions, a daily-goal stamp, saved answer combos and short celebrations make your
+          progress visible. The progress page links to words you have recalled correctly. Memory
+          cues encourage recalling whole expressions and making your own sentences; review dates
+          still follow spaced repetition.
         </p>
         <h2>Sources you can inspect.</h2>
         <p>

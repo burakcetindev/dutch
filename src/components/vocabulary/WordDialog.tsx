@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { VocabularyWord } from '@/types/vocabulary';
 import { articleFor, levelLabel } from '@/lib/learning/labels';
+import { contextExample } from '@/lib/learning/context';
 import { levels } from '@/lib/validation';
 import { useVocabulary } from '../VocabularyProvider';
 
@@ -22,7 +23,14 @@ export function WordDialog({ word, onClose }: { word?: VocabularyWord; onClose: 
     if (saving) return;
     const data = new FormData(event.currentTarget);
     const value = (name: string) => String(data.get(name) || '').trim();
+    const example = { nl: value('exampleNL'), en: value('exampleEN') };
+    const previousExample = word ? contextExample(word) : undefined;
+    const exampleChanged = example.nl !== previousExample?.nl || example.en !== previousExample?.en;
     const updates = {
+      ...(!word?.usage || exampleChanged ? { example } : {}),
+      ...(word?.usage && exampleChanged
+        ? { usage: { ...word.usage, personalExample: example } }
+        : {}),
       article: (value('article') || null) as VocabularyWord['article'],
       forms: { ...(word?.forms || {}), plural: value('plural') },
       dutch: value('dutch'),
@@ -34,7 +42,6 @@ export function WordDialog({ word, onClose }: { word?: VocabularyWord; onClose: 
         .map((v) => v.trim())
         .filter(Boolean),
       notes: value('notes'),
-      example: { nl: value('exampleNL'), en: value('exampleEN') },
       grammar: {
         present: value('present'),
         past: value('past'),
@@ -154,7 +161,7 @@ export function WordDialog({ word, onClose }: { word?: VocabularyWord; onClose: 
           <textarea
             name="exampleNL"
             maxLength={10000}
-            defaultValue={word?.example?.nl}
+            defaultValue={word ? contextExample(word)?.nl : undefined}
             placeholder="Ik ga met de fiets naar mijn werk."
           />
         </label>
@@ -163,7 +170,7 @@ export function WordDialog({ word, onClose }: { word?: VocabularyWord; onClose: 
           <textarea
             name="exampleEN"
             maxLength={10000}
-            defaultValue={word?.example?.en}
+            defaultValue={word ? contextExample(word)?.en : undefined}
             placeholder="I cycle to work."
           />
         </label>

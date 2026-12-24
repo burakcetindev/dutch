@@ -50,6 +50,7 @@ export default function Home() {
         <>
           <DailyQuest overview={overview} />
           <StatCards overview={overview} />
+          <DailyMissions game={overview.game} />
           <TopicCards collection={overview.collection} />
           <div className="dashboard-lower">
             <ActivityPreview game={overview.game} />
@@ -98,7 +99,6 @@ export default function Home() {
           Refreshing your progress…
         </span>
       )}
-      {overview && <DailyMissions game={overview.game} />}
       {adding && <WordDialog onClose={() => setAdding(false)} />}
     </>
   );

@@ -180,3 +180,34 @@ test('the level passport opens practical lessons and memory cards retain transla
   await expect(page.locator('.challenge-card')).toBeVisible();
   expect(game.activeSession.total).toBe(1);
 });
+test('editing a lesson example saves a personal version on the main word card', async ({
+  page,
+  request,
+}) => {
+  const usage = {
+    edition: 2,
+    level: 'A2',
+    meaning: 'a test bicycle',
+    situation: 'Your own situation',
+    example: { nl: 'Dit is mijn fiets.', en: 'This is my bicycle.' },
+    cue: 'Remember the whole sentence.',
+  };
+  expect((await request.put('/api/vocabulary-db', { data: { id, updates: { usage } } })).ok()).toBe(
+    true,
+  );
+  await page.goto(`/vocabulary?search=${encodeURIComponent(category.toLowerCase())}`);
+  const card = page.locator('.word-card').first();
+  await card.getByLabel(`Edit ${category.toLowerCase()}`, { exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog
+    .getByRole('textbox', { name: 'Dutch example', exact: true })
+    .fill('Morgen fiets ik naar mijn werk.');
+  await dialog
+    .getByRole('textbox', { name: 'English example', exact: true })
+    .fill('Tomorrow I cycle to work.');
+  await dialog.getByRole('button', { name: 'Save word' }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(card.locator('.situation-example')).toContainText('Morgen fiets ik naar mijn werk.');
+  await page.reload();
+  await expect(card.locator('.example-translation')).toHaveText('Tomorrow I cycle to work.');
+});
