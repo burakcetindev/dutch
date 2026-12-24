@@ -55,6 +55,46 @@ export const achievementDefinitions = [
     target: 1000,
     metric: 'xp',
   },
+  {
+    key: 'first-ten',
+    title: 'Ten in the bank',
+    description: 'Remember 10 different words correctly.',
+    icon: 'book',
+    target: 10,
+    metric: 'learned',
+  },
+  {
+    key: 'all-rounder',
+    title: 'All-rounder',
+    description: 'Answer four different exercise formats correctly.',
+    icon: 'shapes',
+    target: 4,
+    metric: 'formats',
+  },
+  {
+    key: 'sentence-builder',
+    title: 'Sentence builder',
+    description: 'Fill in 10 missing Dutch words correctly.',
+    icon: 'pen',
+    target: 10,
+    metric: 'cloze',
+  },
+  {
+    key: 'listening-ear',
+    title: 'A listening ear',
+    description: 'Finish 10 listening challenges with a correct answer.',
+    icon: 'headphones',
+    target: 10,
+    metric: 'listening',
+  },
+  {
+    key: 'keep-coming-back',
+    title: 'Three days running',
+    description: 'Practise three days in a row.',
+    icon: 'calendar',
+    target: 3,
+    metric: 'bestStreak',
+  },
 ] as const;
 
 export function levelProgress(xp: number) {

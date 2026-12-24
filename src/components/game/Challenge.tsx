@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, ArrowRight, Eye, Check, X } from 'lucide-react';
 import { AnswerResult, Grade, StudySession } from '@/types/learning';
 import { playRecording, stopRecording } from '../vocabulary/pronunciation';
+import { TranslationReveal } from './TranslationReveal';
 import { Celebration } from './Celebration';
 import { levelLabel } from '@/lib/learning/labels';
 const titles = {
@@ -113,12 +114,7 @@ export function Challenge({
         {!feedback && question.kind === 'recall' && question.answer && (
           <div className="recall-answer">
             <h3>{question.answer}</h3>
-            {question.example?.nl && (
-              <div className="word-example">
-                <p lang="nl">{question.example.nl}</p>
-                <p>{question.example.en}</p>
-              </div>
-            )}
+            <TranslationReveal pair={question.pair} example={question.example} />
             <p className="muted">How did that feel?</p>
             <div className="rating-buttons">
               {(['again', 'hard', 'good', 'easy'] as Grade[]).map((grade, index) => (
@@ -193,20 +189,26 @@ export function Challenge({
             <div>
               <strong>{feedback.correct ? 'You’ve got it!' : 'A useful one to remember.'}</strong>
               <p>{feedback.explanation}</p>
-              <span className="correct-answer" lang="nl">
+              <span
+                className="correct-answer"
+                lang={
+                  question.kind === 'recall' && session.options.direction === 'nl-en' ? 'en' : 'nl'
+                }
+              >
                 {feedback.expected}
               </span>
             </div>
             <span className="xp-earned">+{feedback.xp} XP</span>
           </div>
         )}
-        {feedback?.example?.nl && (
-          <div className="feedback-situation">
-            <span className="eyebrow">{feedback.situation || 'USE IT IN A SENTENCE'}</span>
-            <p lang="nl">{feedback.example.nl}</p>
-            <p>{feedback.example.en}</p>
-            {feedback.cue && <small>{feedback.cue}</small>}
-          </div>
+        {feedback && (
+          <TranslationReveal
+            pair={feedback.pair}
+            example={feedback.example}
+            situation={feedback.situation}
+            cue={feedback.cue}
+            contrast={feedback.contrast}
+          />
         )}
         {feedback && (
           <button className="button primary next-challenge" onClick={onNext}>

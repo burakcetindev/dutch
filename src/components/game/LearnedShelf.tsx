@@ -1,51 +1,132 @@
 'use client';
+import { useState } from 'react';
 import Link from 'next/link';
-import { BookCheck, ArrowRight } from 'lucide-react';
-import { VocabularyWord } from '@/types/vocabulary';
+import { ArrowLeft, ArrowRight, BookCheck } from 'lucide-react';
+import type { ExerciseKind, Grade, WordHistoryEntry, WordHistoryPage } from '@/types/learning';
 import { useRemote } from '@/src/hooks/useRemote';
 import { useVocabulary } from '../VocabularyProvider';
-import { wordLabel } from '@/lib/learning/labels';
+
+const exercises: Record<ExerciseKind, string> = {
+  article: 'Article',
+  choice: 'Choice',
+  cloze: 'Fill the gap',
+  listening: 'Listening',
+  recall: 'Recall',
+  typing: 'Writing',
+};
+
+const ratings: Record<Grade, string> = {
+  again: 'Missed',
+  hard: 'Hard',
+  good: 'Correct',
+  easy: 'Easy',
+};
+
+function confidence(word: WordHistoryEntry) {
+  if (word.lastResult === 'again') return { label: 'Needs review', tone: 'rose' };
+  if (word.lastResult !== 'hard' && word.strongDays >= 3)
+    return { label: 'Confident', tone: 'mint' };
+  return { label: 'Building', tone: 'amber' };
+}
+
+function WordHistoryCard({ word }: { word: WordHistoryEntry }) {
+  const { label, tone } = confidence(word);
+  return (
+    <li className="word-history-card">
+      <div className="word-history-heading">
+        <div>
+          <strong lang="nl">{word.dutch}</strong>
+          <p lang="en">{word.english}</p>
+        </div>
+        <span className={`confidence-tag ${tone}`}>{label}</span>
+      </div>
+      <p className="muted">
+        {word.correct}/{word.attempts} correct · {word.strongDays} recall{' '}
+        {word.strongDays === 1 ? 'day' : 'days'}
+      </p>
+      <details>
+        <summary>Recent attempts</summary>
+        <ol>
+          {word.recent.map((attempt, index) => (
+            <li key={index}>
+              <time dateTime={attempt.day}>{attempt.day}</time>
+              <span>{exercises[attempt.exercise]}</span>
+              <strong>{ratings[attempt.rating]}</strong>
+            </li>
+          ))}
+        </ol>
+      </details>
+      <Link href={`/practice?word=${encodeURIComponent(word.id)}`} className="text-link">
+        Practise <span lang="nl">{word.dutch}</span> <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+    </li>
+  );
+}
+
 export function LearnedShelf() {
   const { revision } = useVocabulary();
-  const { data } = useRemote<{ vocabulary: VocabularyWord[]; total: number }>(
-    '/api/vocabulary-db?paged=1&learned=true&sort=recent&pageSize=8',
+  const [page, setPage] = useState(1);
+  const [retry, setRetry] = useState(0);
+  const { data, loading, error } = useRemote<WordHistoryPage>(
+    `/api/learning/history?page=${page}&retry=${retry}`,
     revision,
+    false,
   );
   return (
-    <section className="panel learned-shelf">
+    <section className="panel learned-shelf" aria-labelledby="word-history-heading">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">YOUR GROWING WORD COLLECTION</span>
-          <h2>Words you’ve recalled correctly</h2>
-          <p>Revisit a word, see its example, and give it another little practice.</p>
-        </div>
-        <BookCheck size={25} />
-      </div>
-      {data?.total ? (
-        <>
-          <div className="learned-word-cloud">
-            {data.vocabulary.map((word) => (
-              <Link key={word.id} href={`/vocabulary?search=${encodeURIComponent(word.dutch)}`}>
-                <strong lang="nl">{wordLabel(word)}</strong>
-                <small>{word.english}</small>
-              </Link>
-            ))}
-          </div>
-          <Link className="text-link" href="/vocabulary?learned=true">
-            Explore all {data.total} recalled words <ArrowRight size={16} />
-          </Link>
-        </>
-      ) : (
-        <div className="learned-empty">
-          <BookCheck size={32} />
+          <h2 id="word-history-heading">Word history</h2>
           <p>
-            Your first remembered words will live here. They’re saved in your local database after
-            each correct answer.
+            Confidence grows when you recall a word on at least 3 different days and your latest
+            result is Good or Easy.
           </p>
+        </div>
+        <BookCheck size={25} aria-hidden="true" />
+      </div>
+      {error ? (
+        <div role="alert">
+          <p>{error}</p>
+          <button className="button secondary" onClick={() => setRetry(retry + 1)}>
+            Retry
+          </button>
+        </div>
+      ) : data?.words.length ? (
+        <ul className="word-history-grid">
+          {data.words.map((word) => (
+            <WordHistoryCard key={word.id} word={word} />
+          ))}
+        </ul>
+      ) : loading ? (
+        <p role="status">Loading word history…</p>
+      ) : page === 1 ? (
+        <div className="learned-empty">
+          <p>Your attempts will appear here after your first challenge.</p>
           <Link className="button secondary" href="/practice">
-            Begin your collection
+            Start a challenge
           </Link>
         </div>
+      ) : (
+        <p>No words on this page.</p>
+      )}
+      {(page > 1 || data?.hasNext) && (
+        <nav className="history-pagination" aria-label="Word history pages">
+          <button
+            className="button secondary"
+            disabled={page === 1 || loading}
+            onClick={() => setPage(page - 1)}
+          >
+            <ArrowLeft size={16} /> Newer
+          </button>
+          <span aria-live="polite">Page {page}</span>
+          <button
+            className="button secondary"
+            disabled={!data?.hasNext || loading}
+            onClick={() => setPage(page + 1)}
+          >
+            Older <ArrowRight size={16} />
+          </button>
+        </nav>
       )}
     </section>
   );

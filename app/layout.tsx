@@ -15,6 +15,7 @@ import './styles/immersive-motion.css';
 import './styles/responsive-1.css';
 import './styles/responsive-2.css';
 import './styles/responsive-3.css';
+import './styles/learning-polish.css';
 import { Providers } from '@/src/components/Providers';
 export const metadata: Metadata = {
   title: 'Woord — Your Dutch adventure',

@@ -1,6 +1,11 @@
 'use client';
 import {
   Award,
+  BookOpen,
+  Crown,
+  Headphones,
+  Pencil,
+  Shapes,
   CalendarDays,
   CheckCheck,
   Flame,
@@ -16,7 +21,19 @@ import { LearnedShelf } from '@/src/components/game/LearnedShelf';
 import { XPBar } from '@/src/components/game/XPBar';
 import { ActivityPreview } from '@/src/components/dashboard/ActivityPreview';
 import { achievementDefinitions } from '@/lib/learning/achievements';
-const icons = [Sparkles, Award, Flame, Gem, CalendarDays, Trophy, Zap];
+const icons = {
+  sparkles: Sparkles,
+  compass: Award,
+  flame: Flame,
+  gem: Gem,
+  calendar: CalendarDays,
+  crown: Crown,
+  trophy: Trophy,
+  book: BookOpen,
+  shapes: Shapes,
+  pen: Pencil,
+  headphones: Headphones,
+};
 export default function ProgressPage() {
   const { overview } = useVocabulary();
   if (!overview)
@@ -111,9 +128,9 @@ export default function ProgressPage() {
           </span>
         </div>
         <div className="achievement-grid">
-          {achievementDefinitions.map((badge, index) => {
+          {achievementDefinitions.map((badge) => {
             const earned = game.achievements.find((item) => item.key === badge.key);
-            const Icon = icons[index];
+            const Icon = icons[badge.icon];
             return (
               <div className={`achievement-card ${earned ? 'earned' : ''}`} key={badge.key}>
                 <span className="achievement-icon">
@@ -125,7 +142,7 @@ export default function ProgressPage() {
                   <small>
                     {earned
                       ? `Unlocked ${new Date(earned.earnedAt).toLocaleDateString()}`
-                      : 'A future little victory'}
+                      : 'Locked'}
                   </small>
                 </div>
               </div>

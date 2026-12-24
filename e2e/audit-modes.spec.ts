@@ -32,12 +32,18 @@ for (const [mode, title] of modes)
     await page.getByRole('button', { name: 'Begin adventure', exact: true }).click();
     await expect(page.locator('.challenge-card')).toBeVisible();
     await page.reload();
-    if (mode === 'choice' || mode === 'mixed')
+    const sessionId = new URL(page.url()).searchParams.get('session');
+    const { question } = await api(request, `/api/study?id=${sessionId}`);
+    expect(question.pair).toBeUndefined();
+    if (question.kind === 'recall') {
+      await page.getByRole('button', { name: 'Reveal answer', exact: true }).click();
+      await page.getByRole('button', { name: /3 · Got it/ }).click();
+    } else if (question.kind === 'choice')
       await page.locator('.choice-grid button').filter({ hasText: 'de fiets' }).click();
-    else if (mode === 'article')
+    else if (question.kind === 'article')
       await page.getByRole('button', { name: 'A de', exact: true }).click();
     else {
-      const label = mode === 'typing' ? 'de fiets' : mode === 'listening' ? 'de' : 'fiets';
+      const label = question.kind === 'typing' ? 'de fiets' : mode === 'listening' ? 'de' : 'fiets';
       if (mode === 'listening') {
         const audioResponse = page.waitForResponse((r) =>
           r.url().includes('/audio/pronunciation-0001.ogg'),
@@ -49,9 +55,13 @@ for (const [mode, title] of modes)
       await page.getByRole('button', { name: 'Check answer', exact: true }).click();
     }
     await expect(page.locator('.answer-feedback')).toContainText('You’ve got it!');
+    if (mode !== 'listening') {
+      await expect(page.locator('.translation-pair [lang="nl"] mark')).toHaveText('de fiets');
+      await expect(page.locator('.translation-pair > [lang="en"] mark')).toHaveText('bicycle');
+      await expect(page.locator('.translation-example p[lang="nl"] mark')).toHaveText(/fiets/i);
+    }
     await page.getByRole('button', { name: 'See your results' }).click();
     await expect(page.locator('.session-complete')).toContainText('100%');
-    const sessionId = new URL(page.url()).searchParams.get('session');
     expect(await api(request, `/api/study?id=${sessionId}`)).toMatchObject({
       status: 'complete',
       correct: 1,

@@ -1,4 +1,4 @@
-import { contextExample } from '@/lib/learning/context';
+import { contextExample, wordPair } from '@/lib/learning/context';
 import { QueryResultRow } from 'pg';
 import { randomUUID } from 'crypto';
 import { mapWord, vocabularyColumns } from '@/lib/repository';
@@ -12,7 +12,13 @@ import {
   AnswerResult,
   Grade,
 } from '@/types/learning';
-import { makeStudyItem, gradeAnswer } from '@/lib/learning/exercises';
+import {
+  makeStudyItem,
+  gradeAnswer,
+  clozeSentence,
+  variedMode,
+  mixedModeCount,
+} from '@/lib/learning/exercises';
 import { localDay } from '@/lib/learning/achievements';
 import { normalizeAnswer, wordLabel } from '@/lib/learning/labels';
 import { reviewIntervals, scheduleFSRS } from '@/lib/learning/scheduler';
@@ -88,6 +94,7 @@ async function publicSession(row: QueryResultRow): Promise<StudySession> {
     if (row.revealed && item.kind === 'recall') {
       question.answer = item.answer;
       question.example = contextExample(item.word);
+      question.pair = wordPair(item.word);
       question.intervals = row.options.cram
         ? { again: 'Practice', hard: 'Practice', good: 'Practice', easy: 'Practice' }
         : await reviewIntervals(item.word);
@@ -162,7 +169,9 @@ export async function startSession(options: StudyOptions, requestId: string) {
       clauses.push("(article IN ('de','het') OR pos ~ '^noun[ ,·]+(de|het)( |$|,)')");
     if (options.mode === 'listening') clauses.push('audio IS NOT NULL');
     if (options.mode === 'cloze')
-      clauses.push("coalesce(usage->'example'->>'nl',example_nl,'') <> ''");
+      clauses.push(
+        "coalesce(usage->'personalExample'->>'nl',usage->'example'->>'nl',example_nl,'') <> ''",
+      );
     if (!options.cram)
       clauses.push("(progress='new' OR next_review IS NULL OR next_review <= NOW())");
     // New words are selected by corpus frequency, not by alphabetic accident.
@@ -176,6 +185,7 @@ export async function startSession(options: StudyOptions, requestId: string) {
     let newCount = 0;
     const chosen = result.rows
       .map(mapWord)
+      .filter((word) => options.mode !== 'cloze' || clozeSentence(word))
       .filter((word) => options.cram || word.progress !== 'new' || newCount++ < newLimit)
       .slice(0, options.size);
     if (!chosen.length)
@@ -189,7 +199,22 @@ export async function startSession(options: StudyOptions, requestId: string) {
       `SELECT ${vocabularyColumns} FROM vocabulary WHERE NOT suspended ORDER BY frequency_rank NULLS LAST, id LIMIT 200`,
     );
     const distractors = alternatives.rows.map(mapWord);
-    const items = chosen.map((word, index) => makeStudyItem(word, options, index, distractors));
+    const recent =
+      options.mode === 'mixed'
+        ? await client.query(
+            'SELECT DISTINCT ON (word_id) word_id,exercise FROM review_events WHERE word_id=ANY($1::text[]) ORDER BY word_id,reviewed_at DESC,request_id DESC',
+            [chosen.map((word) => word.id)],
+          )
+        : { rows: [] };
+    const previousKinds = new Map(recent.rows.map((row) => [row.word_id, row.exercise]));
+    const offset = options.mode === 'mixed' ? Math.floor(Math.random() * mixedModeCount) : 0;
+    const items = chosen.map((word, index) => {
+      const mode =
+        options.mode === 'mixed'
+          ? variedMode(word, index + offset, previousKinds.get(word.id))
+          : options.mode;
+      return makeStudyItem(word, { ...options, mode }, index, distractors);
+    });
     const id = randomUUID();
     const created = await client.query(
       'INSERT INTO study_sessions(id,request_id,mode,options,items) VALUES($1,$2,$3,$4,$5) RETURNING id,mode,options,items,position,correct,xp,revealed,status,combo,best_combo',
@@ -242,7 +267,13 @@ export async function answerSession(input: {
     if (duplicate.rows.length) {
       if (duplicate.rows[0].session_id !== input.id || !duplicate.rows[0].result)
         throw new ConflictError('This review request was already used.');
-      return { ...duplicate.rows[0].result, session: await publicSession(row) };
+      const saved = duplicate.rows[0].result as AnswerResult;
+      const item = (row.items as StudyItem[])[input.position];
+      return {
+        ...saved,
+        pair: saved.pair || (item?.word.id === saved.wordId ? wordPair(item.word) : undefined),
+        session: await publicSession(row),
+      };
     }
     if (row.status !== 'active' || row.position !== input.position)
       throw new ConflictError(
@@ -304,6 +335,8 @@ export async function answerSession(input: {
       wordId: item.word.id,
       correct: judged.correct,
       expected: item.answer,
+      pair: wordPair(item.word),
+      contrast: item.contrast,
       example: contextExample(item.word),
       situation: item.word.usage?.situation,
       cue: item.word.usage?.cue,

@@ -16,6 +16,7 @@ import {
 import { gameSummary, saveSettings } from '@/lib/server/game-progress';
 import { exportArchive, restoreArchive } from '@/lib/server/archive';
 import { transaction } from '@/lib/server/transaction';
+import { wordHistory } from '@/lib/server/word-history';
 import { queryLibrary } from '@/lib/server/library';
 import { StudySession } from '@/types/learning';
 
@@ -133,6 +134,24 @@ integration('Persistent learning game and complete recovery', () => {
     const session = await start();
     await answer(session, 'de fiets');
     expect(await queryLibrary({ learned: true })).toMatchObject({ total: 1 });
+  });
+  test('word history counts successful days once and keeps the latest lapse visible', async () => {
+    const ids = [words[0].id];
+    for (const daysAgo of [2, 1, 0, 0]) {
+      const session = await start('typing', true, ids);
+      const requestId = randomUUID();
+      await answer(session, 'de fiets', requestId);
+      await pool.query('UPDATE review_events SET local_day=local_day-$2::int WHERE request_id=$1', [
+        requestId,
+        daysAgo,
+      ]);
+    }
+    const session = await start('typing', true, ids);
+    await answer(session, 'wrong');
+    expect(await wordHistory(1)).toMatchObject({
+      hasNext: false,
+      words: [{ dutch: 'de fiets', attempts: 5, correct: 4, strongDays: 3, lastResult: 'again' }],
+    });
   });
   test('concurrent answers accept one position exactly once', async () => {
     const session = await start();

@@ -1,0 +1,224 @@
+:root {
+  --learning-radius: 18px;
+  --learning-gap: clamp(12px, 2vw, 22px);
+}
+
+.translation-reveal {
+  display: grid;
+  gap: 12px;
+  text-align: start;
+  margin-block: 16px;
+}
+
+.translation-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+}
+
+.translation-pair > div {
+  align-self: stretch;
+  min-width: 0;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  padding: clamp(10px, 2vw, 18px);
+  border-radius: var(--learning-radius);
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+
+.translation-pair dt,
+.confidence-tag {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.translation-pair dd,
+.contrast-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.translation-pair dd {
+  font-size: clamp(1rem, 3vw, 1.36rem);
+  font-weight: 750;
+}
+
+.translation-reveal mark {
+  color: var(--violet-dark);
+  background: var(--violet-soft);
+  border-radius: 0.3em;
+  padding-inline: 0.16em;
+  box-decoration-break: clone;
+}
+
+.translation-reveal [lang='en'] mark,
+.contrast-list dd mark {
+  color: var(--mint-ink);
+  background: var(--mint);
+}
+
+.translation-example.feedback-situation {
+  margin: 0;
+  text-align: start;
+  border-radius: var(--learning-radius);
+}
+
+.translation-example .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.contrast-list {
+  border: 1px solid var(--line);
+  border-radius: var(--learning-radius);
+  padding: 10px 14px;
+}
+
+.contrast-list summary,
+.word-history-card summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.contrast-list dl {
+  margin: 7px 0 0;
+}
+
+.contrast-list dl > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-block: 7px;
+}
+
+.word-history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--learning-gap);
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+}
+
+.word-history-card {
+  display: grid;
+  gap: 10px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--learning-radius);
+  padding: clamp(12px, 2vw, 18px);
+  overflow-wrap: anywhere;
+}
+
+.word-history-heading,
+.history-pagination {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.word-history-heading strong {
+  font-size: 1.16rem;
+}
+
+.confidence-tag {
+  padding: 4px 8px;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.confidence-tag.mint {
+  background: var(--mint);
+  color: var(--mint-ink);
+}
+.confidence-tag.amber {
+  background: var(--amber);
+  color: var(--amber-ink);
+}
+.confidence-tag.rose {
+  background: var(--rose);
+  color: var(--rose-ink);
+}
+
+.word-history-card ol {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word-history-card ol li {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+
+.word-history-card .text-link {
+  justify-self: start;
+}
+
+.history-pagination {
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.history-pagination button:first-child {
+  justify-self: start;
+}
+.history-pagination button:last-child {
+  justify-self: end;
+}
+
+.achievement-card {
+  height: 100%;
+}
+
+@keyframes learning-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .translation-reveal,
+  .word-history-grid,
+  .contrast-list[open] dl,
+  .word-history-card details[open] ol {
+    animation: learning-reveal 260ms ease-out both;
+  }
+  .word-history-card {
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+  .word-history-card:focus-within {
+    border-color: var(--violet);
+    box-shadow: var(--shadow);
+  }
+}
+
+@media (max-width: 680px) {
+  .word-history-grid {
+    grid-template-columns: 1fr;
+  }
+  .translation-pair {
+    gap: 7px;
+  }
+}

@@ -58,7 +58,7 @@ test('retrying a lost answer response preserves the answer and awards progress e
   }
 });
 
-test('a completed quest updates missions, stamp, badges and the learned shelf across reloads', async ({
+test('a completed quest updates missions, stamp, badges and the word history across reloads', async ({
   page,
   request,
 }) => {
@@ -107,13 +107,17 @@ test('a completed quest updates missions, stamp, badges and the learned shelf ac
     await expect(
       page.locator('.achievement-card.earned').filter({ hasText: 'First spark' }),
     ).toBeVisible();
-    await expect(page.locator('.learned-word-cloud')).toContainText(words[4].dutch);
+    await expect(page.locator('.word-history-grid')).toContainText(words[4].dutch);
     const saved = (await api(request, '/api/learning')).game;
     await page.reload();
-    await expect(page.locator('.learned-word-cloud')).toContainText(words[4].dutch);
+    await expect(page.locator('.word-history-grid')).toContainText(words[4].dutch);
     expect((await api(request, '/api/learning')).game.reviews).toBe(saved.reviews);
-    await page.locator('.learned-word-cloud a').filter({ hasText: words[4].dutch }).click();
-    await expect(page.locator('.word-card h2')).toContainText(words[4].dutch);
+    const card = page.locator('.word-history-card').filter({ hasText: words[4].dutch });
+    await expect(card).toContainText('Building');
+    await card.getByText('Recent attempts').click();
+    await expect(card.locator('ol')).toContainText('Article');
+    await card.getByRole('link').click();
+    await expect(page).toHaveURL(`/practice?word=${words[4].id}`);
   } finally {
     await endActive(request);
     await api(request, '/api/settings', before, 'PUT');

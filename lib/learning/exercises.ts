@@ -1,5 +1,5 @@
-import { contextExample } from '@/lib/learning/context';
-import { StudyItem, StudyOptions, ExerciseKind, Grade } from '@/types/learning';
+import { contextExample, wordPair } from '@/lib/learning/context';
+import { StudyItem, StudyOptions, Grade, WordPair } from '@/types/learning';
 import { VocabularyWord } from '@/types/vocabulary';
 import { articleFor, lemma, normalizeAnswer, wordLabel } from './labels';
 
@@ -18,10 +18,7 @@ export function makeStudyItem(
   index: number,
   alternatives: VocabularyWord[],
 ): StudyItem {
-  let kind: ExerciseKind =
-    options.mode === 'mixed'
-      ? (['choice', 'typing', 'recall', 'article', 'cloze'] as const)[index % 5]
-      : options.mode;
+  let kind = options.mode === 'mixed' ? variedMode(word, index) : options.mode;
   if (kind === 'article' && !['de', 'het'].includes(articleFor(word) || '')) kind = 'typing';
   const sentence = clozeSentence(word);
   if (kind === 'cloze' && !sentence) kind = 'typing';
@@ -32,28 +29,31 @@ export function makeStudyItem(
         ? lemma(word)
         : wordLabel(word);
   let choices: string[] | undefined;
+  let contrast: WordPair[] | undefined;
   if (kind === 'choice') {
-    const meanings = new Set([word.english, ...(word.meanings || [])].map(normalizeAnswer));
+    const glosses = (entry: VocabularyWord) =>
+      [entry.usage?.meaning || entry.english, entry.english, ...(entry.meanings || [])]
+        .flatMap((meaning) => [meaning, ...meaning.split(/[,;/]/)])
+        .map(normalizeAnswer);
+    const meanings = new Set(glosses(word));
     const distractors = alternatives
       .filter(
-        (other) =>
-          other.id !== word.id &&
-          ![other.english, ...(other.meanings || [])].some((value) =>
-            meanings.has(normalizeAnswer(value)),
-          ),
+        (other) => other.id !== word.id && !glosses(other).some((value) => meanings.has(value)),
       )
       .sort((a, b) => {
         const score = (other: VocabularyWord) =>
           Number(other.pos === word.pos) * 2 +
           Number(other.categories.some((category) => word.categories.includes(category)));
         return score(b) - score(a) || a.id.localeCompare(b.id);
-      })
-      .map(wordLabel);
-    choices = [...new Set([answer, ...distractors])].slice(0, 4);
+      });
+    choices = [...new Set([answer, ...distractors.map(wordLabel)])].slice(0, 4);
     if (choices.length < 2) {
       kind = 'recall';
       choices = undefined;
     } else {
+      contrast = choices
+        .slice(1)
+        .map((label) => wordPair(distractors.find((other) => wordLabel(other) === label)!));
       const offset = index % choices.length;
       choices = [...choices.slice(offset), ...choices.slice(0, offset)];
     }
@@ -75,6 +75,7 @@ export function makeStudyItem(
     prompt,
     answer: kind === 'recall' && options.direction === 'nl-en' ? meaning : answer,
     choices: kind === 'article' ? ['de', 'het'] : choices,
+    contrast,
     sentence: kind === 'cloze' ? sentence : undefined,
   };
 }
@@ -98,4 +99,18 @@ export function gradeAnswer(item: StudyItem, answer: string, selfGrade?: Grade) 
       ? `Remember the article: ${wordLabel(item.word)}.`
       : `The answer is “${item.answer}”. You’ll get another chance to practise it.`;
   return { correct, grade: (correct ? 'good' : 'again') as Grade, explanation };
+}
+
+const mixedModes = ['choice', 'cloze', 'recall', 'typing', 'article'] as const;
+
+export const mixedModeCount = mixedModes.length;
+
+export function variedMode(word: VocabularyWord, index: number, previous?: string) {
+  const available = mixedModes.filter((mode) => {
+    if (mode === 'cloze') return Boolean(clozeSentence(word));
+    if (mode === 'article') return ['de', 'het'].includes(articleFor(word) || '');
+    return true;
+  });
+  const next = available[index % available.length];
+  return next === previous ? available[(index + 1) % available.length] : next;
 }

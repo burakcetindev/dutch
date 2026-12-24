@@ -19,12 +19,20 @@ export interface StudyOptions {
   practical?: boolean;
   starred?: boolean;
 }
+export interface WordPair {
+  dutch: string;
+  english: string;
+  dutchTerms?: string[];
+  englishTerms?: string[];
+}
+
 export interface StudyItem {
   word: VocabularyWord;
   kind: ExerciseKind;
   prompt: string;
   answer: string;
   choices?: string[];
+  contrast?: WordPair[];
   sentence?: string;
 }
 export interface PublicQuestion {
@@ -37,6 +45,7 @@ export interface PublicQuestion {
   pos: string;
   audio?: VocabularyWord['audio'];
   answer?: string;
+  pair?: WordPair;
   example?: VocabularyWord['example'];
   intervals?: Record<Grade, string>;
 }
@@ -59,6 +68,8 @@ export interface AnswerResult {
   wordId: string;
   correct: boolean;
   expected: string;
+  pair?: WordPair;
+  contrast?: WordPair[];
   explanation: string;
   xp: number;
   example?: VocabularyWord['example'];
@@ -111,4 +122,19 @@ export interface CollectionSummary {
 export interface LearningOverview {
   collection: CollectionSummary;
   game: GameSummary;
+}
+
+export interface WordHistoryEntry extends WordPair {
+  id: string;
+  attempts: number;
+  correct: number;
+  strongDays: number;
+  lastResult: 'again' | 'hard' | 'good' | 'easy';
+  lastPractised: string;
+  recent: { day: string; exercise: ExerciseKind; rating: Grade }[];
+}
+
+export interface WordHistoryPage {
+  words: WordHistoryEntry[];
+  hasNext: boolean;
 }

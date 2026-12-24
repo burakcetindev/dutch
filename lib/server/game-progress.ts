@@ -129,14 +129,18 @@ export async function gameSummary(client: PoolClient, now = new Date()): Promise
 export async function unlockAchievements(client: PoolClient) {
   const summary = await gameSummary(client);
   const extra = await client.query(
-    `SELECT count(*) FILTER(WHERE exercise='article' AND correct)::int AS articles FROM review_events`,
+    `SELECT count(*) FILTER (WHERE exercise='article' AND correct)::int AS articles,
+       count(*) FILTER (WHERE exercise='cloze' AND correct)::int AS cloze,
+       count(*) FILTER (WHERE exercise='listening' AND correct)::int AS listening,
+       count(DISTINCT exercise) FILTER (WHERE correct)::int AS formats
+       FROM review_events`,
   );
   const perfect = await client.query(
     "SELECT count(*)::int AS perfect FROM study_sessions WHERE status='complete' AND correct=jsonb_array_length(items) AND correct>=5",
   );
   const metrics = {
     ...summary,
-    articles: extra.rows[0].articles,
+    ...extra.rows[0],
     perfect: perfect.rows[0].perfect,
   };
   const unlocked: string[] = [];
