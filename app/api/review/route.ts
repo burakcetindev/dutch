@@ -7,8 +7,8 @@ export async function POST(request: NextRequest) {
   try {
     const body = await readJson(request);
     const id = text(body?.id, 'ID', 255, true);
-    if (!['again', 'good', 'easy'].includes(body.rating))
-      throw new ValidationError('Choose again, good, or easy.');
+    if (!['again', 'hard', 'good', 'easy'].includes(body.rating))
+      throw new ValidationError('Choose again, hard, good, or easy.');
     if (
       typeof body.requestId !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.requestId)

@@ -55,9 +55,13 @@ integration('Persistent learning game and complete recovery', () => {
     await pool.query("DELETE FROM vocabulary WHERE id LIKE 'study-fixture-%'");
     await pool.end();
   });
-  const start = async (mode: 'typing' | 'recall' | 'article' = 'typing', cram = false) =>
+  const start = async (
+    mode: 'typing' | 'recall' | 'article' = 'typing',
+    cram = false,
+    ids?: string[],
+  ) =>
     (await startSession(
-      { mode, size: 5, direction: 'en-nl', category: 'Fixture', cram },
+      { mode, size: 5, direction: 'en-nl', category: 'Fixture', cram, ids },
       randomUUID(),
     )) as StudySession;
   const answer = (session: StudySession, value: string, requestId = randomUUID()) =>
@@ -120,10 +124,10 @@ integration('Persistent learning game and complete recovery', () => {
     });
   });
   test('free practice keeps scheduling intact and does not farm daily XP', async () => {
-    let session = await start('typing', true);
+    let session = await start('typing', true, [words[0].id]);
     await answer(session, 'de fiets');
     await abandonSession(session.id);
-    session = await start('typing', true);
+    session = await start('typing', true, [words[0].id]);
     expect(await answer(session, 'de fiets')).toMatchObject({
       correct: true,
       xp: 0,
@@ -159,6 +163,13 @@ integration('Persistent learning game and complete recovery', () => {
     expect(
       (await vocabularyRepository.all()).find((word) => word.id === words[0].id)?.notes,
     ).not.toBe('temporary newer note');
+  });
+  test('malformed saved challenges are rejected before any recovery deletion', async () => {
+    await start();
+    const backup = await exportArchive();
+    (backup.learning as any).study_sessions[0].items[0].choices = [{ unexpected: 'object' }];
+    await expect(restoreArchive(backup, 'RESTORE')).rejects.toThrow('challenge format');
+    expect(await vocabularyRepository.all()).toHaveLength(5);
   });
   test('invalid recovery rolls back all replacements and requires explicit confirmation', async () => {
     const backup = await exportArchive();

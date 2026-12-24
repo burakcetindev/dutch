@@ -14,7 +14,7 @@ import './styles/responsive-2.css';
 import './styles/responsive-3.css';
 import { Providers } from '@/src/components/Providers';
 export const metadata: Metadata = {
-  title: 'Dutch — A little, every day',
+  title: 'Woord — Your Dutch adventure',
   description:
     'Build your Dutch vocabulary with contextual examples, active recall, and spaced review.',
 };

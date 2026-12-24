@@ -37,10 +37,11 @@ export function Challenge({
   const [answer, setAnswer] = useState('');
   const [audioError, setAudioError] = useState('');
   const input = useRef<HTMLInputElement>(null);
+  const card = useRef<HTMLElement>(null);
   useEffect(() => {
     setAnswer('');
     setAudioError('');
-    input.current?.focus();
+    (input.current || card.current)?.focus();
     return () => stopRecording();
   }, [session.position]);
   const play = useCallback(async () => {
@@ -61,6 +62,9 @@ export function Challenge({
   return (
     <>
       <section
+        ref={card}
+        tabIndex={-1}
+        aria-label="Current learning challenge"
         className={`challenge-card ${feedback ? (feedback.correct ? 'is-correct' : 'is-incorrect') : ''}`}
       >
         <div className="challenge-eyebrow">

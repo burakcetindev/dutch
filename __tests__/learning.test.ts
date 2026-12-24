@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { VocabularyWord } from '@/types/vocabulary';
 import { validateUpdates, validateWords, ValidationError } from '@/lib/validation';
 import { parseJSON, parseCSV, vocabularyCSV } from '@/lib/import-export';
-import { displayDutch, reviewQueue, scheduleReview } from '@/lib/review';
+import { displayDutch, reviewQueue } from '@/lib/review';
 import { filterVocabulary, calculateStats, getFilterOptions } from '@/lib/stats';
 
 const word: VocabularyWord = {
@@ -104,23 +104,6 @@ describe('Input boundaries', () => {
 });
 describe('Spaced recall', () => {
   const now = new Date('2026-01-10T12:00:00Z');
-  test('lapses return to learning and are due in ten minutes', () => {
-    expect(scheduleReview({ intervalDays: 20, reviewCount: 8 }, 'again', now)).toMatchObject({
-      intervalDays: 0,
-      reviewCount: 9,
-      progress: 'learning',
-      nextReview: '2026-01-10T12:10:00.000Z',
-    });
-  });
-  test('intervals grow, reach mastery, and never exceed a year', () => {
-    expect(scheduleReview({}, 'good', now).intervalDays).toBe(1);
-    expect(scheduleReview({}, 'easy', now).intervalDays).toBe(4);
-    expect(scheduleReview({ intervalDays: 4 }, 'good', now)).toMatchObject({
-      intervalDays: 8,
-      progress: 'mastered',
-    });
-    expect(scheduleReview({ intervalDays: 300 }, 'easy', now).intervalDays).toBe(365);
-  });
   test('overdue reviews precede at most five new words and exclude future reviews', () => {
     const overdue = { ...word, id: 'due' };
     const future = { ...word, id: 'future', nextReview: '2027-01-01T00:00:00Z' };

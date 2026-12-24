@@ -30,7 +30,7 @@ export function parseRows(rows: unknown[]): VocabularyWord[] {
       keys.map((k) => r[k]).find((v) => v !== undefined && v !== null && v !== '');
     const object = (value: unknown) => (typeof value === 'string' ? JSON.parse(value) : value);
     const boolean = (value: unknown) => (typeof value === 'boolean' ? value : value === 'true');
-    const level = String(get('level', 'Level') || 'A1-A2')
+    const level = String(get('level', 'Level') || 'unassessed')
       .trim()
       .toUpperCase()
       .replace(/^([ABC][12])\s+([ABC][12])$/, '$1-$2');

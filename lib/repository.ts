@@ -3,7 +3,8 @@ import pool from './db';
 import { VocabularyWord } from '@/types/vocabulary';
 import { ConflictError } from './errors';
 export { ConflictError } from './errors';
-import { ReviewRating, scheduleReview } from './review';
+import { ReviewRating } from './review';
+import { scheduleFSRS } from './learning/scheduler';
 
 export const vocabularyColumns =
   'id, dutch, english, pos, level, categories, functions, contexts, example_nl, example_en, progress, practice, notes, grammar_present, grammar_past, grammar_future, grammar_separable, created_at, updated_at, last_reviewed, next_review, interval_days, review_count, article, meanings, source, frequency_rank, pack_id, starred, suspended, fsrs_card, forms, audio';
@@ -174,7 +175,7 @@ export class VocabularyRepository {
           throw new ConflictError('Review request was already used.');
         return word;
       }
-      return this.write(client, id, { ...word, ...scheduleReview(word, rating) });
+      return this.write(client, id, { ...word, ...(await scheduleFSRS(word, rating)) });
     });
   }
 

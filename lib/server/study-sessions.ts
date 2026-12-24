@@ -155,8 +155,11 @@ export async function startSession(options: StudyOptions, requestId: string) {
     if (!options.cram)
       clauses.push("(progress='new' OR next_review IS NULL OR next_review <= NOW())");
     // New words are selected by corpus frequency, not by alphabetic accident.
+    const order = options.cram
+      ? 'random()'
+      : "CASE WHEN progress='new' THEN 1 ELSE 0 END, next_review ASC NULLS FIRST, frequency_rank ASC NULLS LAST, review_count, id";
     const result = await client.query(
-      `SELECT ${vocabularyColumns} FROM vocabulary WHERE ${clauses.join(' AND ')} ORDER BY CASE WHEN progress='new' THEN 1 ELSE 0 END, next_review ASC NULLS FIRST, frequency_rank ASC NULLS LAST, review_count, id LIMIT 500`,
+      `SELECT ${vocabularyColumns} FROM vocabulary WHERE ${clauses.join(' AND ')} ORDER BY ${order} LIMIT 500`,
       values,
     );
     let newCount = 0;

@@ -43,3 +43,7 @@ test('imports reject arbitrary remote audio and unsafe source protocols', () => 
   );
   expect(() => validateUpdates({ source: { url: 'javascript:alert(1)' } })).toThrow('HTTPS');
 });
+test('new unlabeled imports stay unassessed instead of inventing a CEFR level', () => {
+  expect(validateWords([{ dutch: 'voorbeeld', english: 'example' }])[0].level).toBe('unassessed');
+  expect(parseCSV('Dutch,English\nvoorbeeld,example')[0].level).toBe('unassessed');
+});

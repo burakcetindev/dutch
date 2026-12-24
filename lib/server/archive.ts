@@ -3,6 +3,7 @@ import { mapWord, vocabularyColumns, vocabularyRepository } from '@/lib/reposito
 import { validateWords, ValidationError } from '@/lib/validation';
 import { transaction } from './transaction';
 import { learnerSettings } from './game-progress';
+import { studyOptions } from './study-sessions';
 
 const tables = [
   {
@@ -112,8 +113,14 @@ export async function restoreArchive(input: unknown, confirmation: unknown) {
       throw new ValidationError(`Invalid ${table.name} recovery records.`);
   }
   for (const session of backup.learning.study_sessions) {
+    const options = studyOptions(session.options);
+    if (session.mode !== options.mode) throw new ValidationError('Invalid saved session mode.');
     if (
       !Array.isArray(session.items) ||
+      !session.items.length ||
+      !['active', 'complete', 'abandoned'].includes(session.status) ||
+      (session.status === 'complete' && session.position !== session.items.length) ||
+      (session.status === 'active' && session.position >= session.items.length) ||
       session.items.length > 30 ||
       !Number.isInteger(session.position) ||
       session.position < 0 ||
@@ -122,6 +129,20 @@ export async function restoreArchive(input: unknown, confirmation: unknown) {
       throw new ValidationError('Invalid saved practice session.');
     for (const item of session.items) {
       validateWords([item.word]);
+      if (
+        !['recall', 'typing', 'choice', 'article', 'cloze', 'listening'].includes(item.kind) ||
+        (item.choices !== undefined &&
+          (!Array.isArray(item.choices) ||
+            item.choices.length > 4 ||
+            item.choices.some(
+              (choice: unknown) => typeof choice !== 'string' || choice.length > 512,
+            ))) ||
+        (['choice', 'article'].includes(item.kind) && (!item.choices || item.choices.length < 2)) ||
+        (item.kind === 'listening' && !item.word.audio) ||
+        (item.sentence !== undefined &&
+          (typeof item.sentence !== 'string' || item.sentence.length > 10000))
+      )
+        throw new ValidationError('Invalid saved challenge format.');
       if (
         typeof item.prompt !== 'string' ||
         typeof item.answer !== 'string' ||

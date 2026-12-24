@@ -183,7 +183,7 @@ export function validateWords(input: unknown): VocabularyWord[] {
       ...word,
       id: raw.id ? text(raw.id, 'ID', 255, true) : crypto.randomUUID(),
       pos: word.pos || '',
-      level: word.level || 'A1-A2',
+      level: word.level || 'unassessed',
       progress: word.progress || 'new',
       categories: word.categories || [],
       functions: word.functions || [],

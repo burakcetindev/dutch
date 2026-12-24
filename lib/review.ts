@@ -1,31 +1,7 @@
 import { wordLabel } from './learning/labels';
 import { VocabularyWord } from '@/types/vocabulary';
 
-export type ReviewRating = 'again' | 'good' | 'easy';
-
-/** Use a predictable interval schedule; a lapse always returns a word to learning. */
-export function scheduleReview(
-  word: Pick<VocabularyWord, 'intervalDays' | 'reviewCount'>,
-  rating: ReviewRating,
-  now = new Date(),
-) {
-  const previous = word.intervalDays || 0;
-  const intervalDays =
-    rating === 'again'
-      ? 0
-      : rating === 'easy'
-        ? Math.max(4, previous * 3)
-        : Math.max(1, previous * 2);
-  return {
-    intervalDays: Math.min(intervalDays, 365),
-    reviewCount: (word.reviewCount || 0) + 1,
-    lastReviewed: now.toISOString(),
-    nextReview: new Date(
-      now.getTime() + (rating === 'again' ? 10 * 60000 : Math.min(intervalDays, 365) * 86400000),
-    ).toISOString(),
-    progress: (intervalDays >= 7 ? 'mastered' : 'learning') as VocabularyWord['progress'],
-  };
-}
+export type ReviewRating = 'again' | 'hard' | 'good' | 'easy';
 
 /** Prioritize overdue reviews before introducing a bounded number of new words. */
 export function reviewQueue(words: VocabularyWord[], now = Date.now(), limit = 20) {

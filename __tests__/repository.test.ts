@@ -68,7 +68,7 @@ integration('Real PostgreSQL persistence', () => {
   test('imports enrich examples and lists, preserving notes, translation, and review history', async () => {
     const word = makeWord();
     await repository.import([word]);
-    await repository.review(word.id, 'easy', randomUUID());
+    const reviewed = await repository.review(word.id, 'easy', randomUUID());
     const incoming = {
       ...word,
       notes: 'overwrite?',
@@ -84,7 +84,8 @@ integration('Real PostgreSQL persistence', () => {
       english: 'test translation',
       categories: ['Test', 'Extra'],
       reviewCount: 1,
-      intervalDays: 4,
+      intervalDays: reviewed!.intervalDays,
+      fsrsCard: reviewed!.fsrsCard,
     });
   });
   test('rolls back a whole batch on an ID conflict', async () => {
@@ -109,9 +110,13 @@ integration('Real PostgreSQL persistence', () => {
     const word = makeWord();
     await repository.import([word]);
     const requestId = randomUUID();
-    await repository.review(word.id, 'easy', requestId);
+    const first = await repository.review(word.id, 'easy', requestId);
     const retried = await repository.review(word.id, 'easy', requestId);
-    expect(retried).toMatchObject({ reviewCount: 1, intervalDays: 4 });
+    expect(retried).toMatchObject({
+      reviewCount: 1,
+      intervalDays: first!.intervalDays,
+      fsrsCard: first!.fsrsCard,
+    });
     await expect(repository.review(word.id, 'again', requestId)).rejects.toThrow(ConflictError);
     expect(await repository.review(word.id, 'again', randomUUID())).toMatchObject({
       reviewCount: 2,
