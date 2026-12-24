@@ -8,9 +8,11 @@ export async function requestJSON(url: string, init?: RequestInit) {
     headers: { 'Content-Type': 'application/json', ...init?.headers },
     cache: 'no-store',
   });
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(() => undefined);
   if (!response.ok)
-    throw new Error(data.error || `The request failed (${response.status}). Please try again.`);
+    throw new Error(data?.error || `The request failed (${response.status}). Please try again.`);
+  if (!data || typeof data !== 'object')
+    throw new Error('The app returned an unexpected response. Please try again.');
   return data;
 }
 

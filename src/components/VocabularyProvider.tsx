@@ -130,7 +130,7 @@ export function VocabularyProvider({ children }: { children: React.ReactNode }) 
   return (
     <Context.Provider
       value={{
-        overview: remote.data,
+        overview: remote.data?.collection && remote.data.game ? remote.data : undefined,
         confirmedWord,
         loading: remote.loading,
         error: error || remote.error,
