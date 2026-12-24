@@ -2,7 +2,7 @@
 
 The verification suite contains **63 unit, filesystem and PostgreSQL tests** and
 **84 browser/HTTP cases**: 40 Chromium, 22 Firefox and 22 WebKit cases.
-Destructive tests use disposable PostgreSQL named `dutch_test`. The personal
+Destructive tests use disposable PostgreSQL named `woord_test`. The personal
 Docker database receives read-only checks, including resumption of its saved quest.
 
 ## Completed workflows

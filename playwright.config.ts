@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const database = process.env.TEST_DATABASE_URL;
-if (!database || !new URL(database).pathname.endsWith('/dutch_test')) {
+if (!database || !new URL(database).pathname.endsWith('/woord_test')) {
   throw new Error(
-    'Browser tests require TEST_DATABASE_URL pointing to the isolated dutch_test database. Run ./scripts/test.sh.',
+    'Browser tests require TEST_DATABASE_URL pointing to the isolated woord_test database. Run ./scripts/test.sh.',
   );
 }
 export default defineConfig({
@@ -31,8 +31,8 @@ export default defineConfig({
     env: {
       DATABASE_URL: database,
       NEXT_DIST_DIR: '.next-e2e',
-      BACKUP_DIR: '/tmp/dutch-e2e-backups',
-      BACKUP_MIRROR_DIR: '/tmp/dutch-e2e-backups-mirror',
+      BACKUP_DIR: '/tmp/woord-e2e-backups',
+      BACKUP_MIRROR_DIR: '/tmp/woord-e2e-backups-mirror',
       NEXT_TELEMETRY_DISABLED: '1',
     },
   },

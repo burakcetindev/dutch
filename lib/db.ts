@@ -4,7 +4,8 @@ const globalForDb = globalThis as unknown as { vocabularyPool?: Pool };
 const pool =
   globalForDb.vocabularyPool ??
   new Pool({
-    connectionString: process.env.DATABASE_URL || 'postgresql://localhost:5432/dutch_vocab',
+    connectionString:
+      process.env.DATABASE_URL || 'postgresql://woord:woord_local@localhost:5432/woord',
     max: 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000,

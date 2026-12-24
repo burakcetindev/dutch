@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 const connection = process.env.TEST_DATABASE_URL;
-if (connection && !new URL(connection).pathname.endsWith('/dutch_test'))
-  throw new Error('Tests require dutch_test.');
+if (connection && !new URL(connection).pathname.endsWith('/woord_test'))
+  throw new Error('Tests require woord_test.');
 if (connection) process.env.DATABASE_URL = connection;
 import pool from '@/lib/db';
 import { vocabularyRepository } from '@/lib/repository';

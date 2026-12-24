@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(await exportArchive(), {
       headers: {
         'Cache-Control': 'no-store',
-        'Content-Disposition': 'attachment; filename="dutch-recovery.json"',
+        'Content-Disposition': 'attachment; filename="woord-recovery.json"',
       },
     });
   } catch (error) {

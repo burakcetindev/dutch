@@ -1,4 +1,4 @@
--- Initialize Dutch Vocabulary Database
+-- Initialize Woord database
 
 CREATE TABLE IF NOT EXISTS vocabulary (
   id VARCHAR(255) PRIMARY KEY,

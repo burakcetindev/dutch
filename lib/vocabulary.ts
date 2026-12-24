@@ -32,13 +32,13 @@ function download(content: string, type: string, filename: string) {
 
 export function exportVocabularyToCSV(
   words: VocabularyWord[],
-  filename = 'dutch-vocabulary.csv',
+  filename = 'woord-vocabulary.csv',
 ): void {
   download(vocabularyCSV(words), 'text/csv;charset=utf-8', filename);
 }
 export function exportVocabularyToJSON(
   words: VocabularyWord[],
-  filename = 'dutch-vocabulary.json',
+  filename = 'woord-vocabulary.json',
 ): void {
   download(
     JSON.stringify(

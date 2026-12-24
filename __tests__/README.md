@@ -13,7 +13,7 @@ Browser tests cover large-pack installation, CRUD, failed saves, imports, URL fi
 game feedback, listening privacy, responsive geometry, theme and accessibility.
 
 `npm test` alone skips PostgreSQL suites unless `TEST_DATABASE_URL` is explicitly
-set to a disposable database named `dutch_test`. Browser tests use port 3001 and
+set to a disposable database named `woord_test`. Browser tests use port 3001 and
 an isolated Next build directory. Never point tests at a personal database.
 Screenshots in `test-results/` are local artifacts; committed documentation images
 are generated separately with public vocabulary and synthetic activity.

@@ -1,0 +1,5 @@
+# Attach the 0.1.0 data volume after stopping its PostgreSQL container.
+volumes:
+  postgres_data:
+    external: true
+    name: dutch-vocab_postgres_data

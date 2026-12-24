@@ -2,10 +2,10 @@
 FROM node:24-alpine AS builder
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN --mount=type=cache,id=dutch-npm,target=/root/.npm npm ci
+RUN --mount=type=cache,id=woord-npm,target=/root/.npm npm ci
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN --mount=type=cache,id=dutch-next,target=/app/.next/cache npm run build
+RUN --mount=type=cache,id=woord-next,target=/app/.next/cache npm run build
 
 FROM node:24-alpine AS runner
 WORKDIR /app

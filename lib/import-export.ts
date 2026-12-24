@@ -104,7 +104,7 @@ export function parseCSV(content: string): VocabularyWord[] {
     });
     return parseRows(
       rows.map((row) =>
-        row['Export Format'] === 'dutch-vocab-v2'
+        ['woord-v2', 'dutch-vocab-v2'].includes(row['Export Format'])
           ? Object.fromEntries(
               Object.entries(row).map(([key, value]) => [
                 key,
@@ -210,7 +210,7 @@ export function vocabularyCSV(words: VocabularyWord[]): string {
     w.audio ? JSON.stringify(w.audio) : '',
     w.fsrsCard ? JSON.stringify(w.fsrsCard) : '',
     w.usage ? JSON.stringify(w.usage) : '',
-    'dutch-vocab-v2',
+    'woord-v2',
   ]);
   return '\uFEFF' + [headers, ...rows].map((row) => row.map(quote).join(',')).join('\r\n');
 }

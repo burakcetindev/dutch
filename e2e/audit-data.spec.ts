@@ -71,7 +71,7 @@ test('downloads, invalid selection, cancel and confirmed recovery work as a comp
     const downloaded = page.waitForEvent('download');
     await page.getByRole('button', { name: /^Download complete recovery file/ }).click();
     const file = await downloaded;
-    expect(file.suggestedFilename()).toBe('dutch-complete-recovery.json');
+    expect(file.suggestedFilename()).toBe('woord-complete-recovery.json');
     const buffer = await readFile((await file.path())!);
     const snapshot = JSON.parse(buffer.toString());
     expect(snapshot.version).toBe(2);
@@ -83,7 +83,7 @@ test('downloads, invalid selection, cancel and confirmed recovery work as a comp
     const csvDownload = page.waitForEvent('download');
     await page.getByRole('button', { name: /^Export word list as CSV/ }).click();
     const csv = await csvDownload;
-    expect(csv.suggestedFilename()).toBe('dutch-vocabulary.csv');
+    expect(csv.suggestedFilename()).toBe('woord-vocabulary.csv');
     expect(await readFile((await csv.path())!, 'utf8')).toContain(
       '"A ""quoted"", multiline\nnote."',
     );

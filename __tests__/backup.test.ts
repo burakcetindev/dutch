@@ -7,7 +7,7 @@ import { VocabularyWord } from '@/types/vocabulary';
 
 let directory: string;
 beforeEach(async () => {
-  directory = await fs.mkdtemp(path.join(os.tmpdir(), 'dutch-backup-test-'));
+  directory = await fs.mkdtemp(path.join(os.tmpdir(), 'woord-backup-test-'));
 });
 afterEach(async () => {
   await fs.rm(directory, { recursive: true, force: true });

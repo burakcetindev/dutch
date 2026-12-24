@@ -1,6 +1,6 @@
 # Woord — your Dutch adventure
 
-**Version 0.1.0** · [Release notes](docs/RELEASE-0.1.0.md)
+**Version 0.1.1** · [Release notes](docs/RELEASE-0.1.1.md) · [Developer guide](docs/README.md)
 
 A private Dutch vocabulary app with playful challenges, spaced repetition, and a
 PostgreSQL database you control. No account or subscription required.
@@ -12,8 +12,8 @@ PostgreSQL database you control. No account or subscription required.
 Start Docker Desktop, then:
 
 ```sh
-git clone https://github.com/burakcetindev/dutch.git
-cd dutch
+git clone https://github.com/burakcetindev/dutch.git woord
+cd woord
 ./scripts/start.sh
 ```
 
@@ -32,13 +32,12 @@ reuse the database volume and skip packs whose version is already installed.
   paused words. Edit meanings, examples, noun articles, plurals, notes and sentences.
 - **Discover:** inspect sources and install public vocabulary packs without
   replacing personal translations, notes, or progress.
-- **Your progress:** accuracy, XP, streaks, activity and seven collectible badges.
+- **Your progress:** word history with recall confidence, accuracy, XP, streaks and twelve badges.
 - **Settings:** daily goals, new-word limits, timezone, imports and complete recovery.
 
 ![Practice modes](docs/images/practice.png)
 
-More views: [A1–B2 passport](docs/images/passport.png), [word library](docs/images/library.png), [progress](docs/images/progress.png),
-[mobile](docs/images/mobile.png), and [dark appearance](docs/images/dark.png).
+More dark mode views: [answer feedback](docs/images/dark.png), [word history](docs/images/progress.png), [A1–B2 passport](docs/images/passport.png), [word library](docs/images/library.png), [packs](docs/images/discover.png), and [compact layout](docs/images/mobile.png).
 
 Due reviews come first, followed by new words up to your daily limit. FSRS-6
 schedules reviews with a 90% retention target, short learning/relearning steps,
@@ -46,8 +45,9 @@ and a maximum interval of 365 days. Recall offers Again, Hard, Got it and Easy;
 other modes check answers on the server. Dutch accents and known noun articles
 matter. Listening and sentence gaps grade the actual word, without an extra article.
 
-Free practice varies the deck and leaves review dates unchanged. Wrong answers
-show a correction; session results link to another round with your tricky words.
+Mixed decks rotate exercise formats and try a different format the next time you see a word.
+Answer feedback highlights the Dutch and English pair and shows it in context.
+Free practice preserves review dates. Session results offer a round for missed words.
 XP rewards the best effort for each word per local day, so repeated practice
 helps memory without farming points. A daily goal counts different words attempted.
 A mature schedule can earn the “Mastered” label; it does not certify fluency.
@@ -57,7 +57,7 @@ A mature schedule can earn the “Mastered” label; it does not certify fluency
 The **A1–B2 passport** opens practical chapters, shows how many words you have
 practised, and links directly into a lesson. Daily missions, a daily-goal stamp,
 saved answer combos and short celebrations make progress visible. The progress
-page has a clickable collection of words recalled correctly.
+page shows recent answers for each word and how many different days you recalled it.
 
 The library starts with recommended real-life lessons. Each situation card has a
 Dutch sentence, its English translation, a memory cue, and **Try from memory**.
@@ -98,7 +98,9 @@ See [source revisions, adaptations and licenses](data/sources/README.md).
 PostgreSQL is the source of truth. The browser loads a small overview and bounded
 word pages; it does not download the full dictionary on every navigation.
 Browser storage holds only the appearance preference. The database volume is
-`dutch-vocab_postgres_data`; keep it when updating or restarting.
+`woord_postgres_data` on new installs. Upgrading with `./scripts/start.sh`
+reuses the existing PostgreSQL and backup volumes, including any legacy volume,
+user, or database names. Keep the existing `.env` when upgrading.
 
 In Settings:
 
@@ -124,7 +126,7 @@ PostgreSQL backup is also available:
 
 ```sh
 # This output stays in the ignored private input directory.
-docker exec dutch-vocab-postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > input/manual-backup.dump
+docker compose --env-file .env -f infra/docker-compose.yml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > input/manual-backup.dump
 ```
 
 **Do not run `docker compose down -v` on data you want to keep.**
@@ -193,8 +195,8 @@ All authored source modules must stay below 500 lines (`npm run check:structure`
 the production build and dependency audit for pushes to `main` and pull requests.
 It waits for real PostgreSQL TCP queries before migrating. Failures upload browser
 traces and screenshots. `npm test` alone runs the non-database tests unless an
-explicit isolated `TEST_DATABASE_URL` with database name `dutch_test` is supplied.
+explicit isolated `TEST_DATABASE_URL` with database name `woord_test` is supplied.
 
 Read [architecture](docs/ARCHITECTURE.md), [data flow](docs/DATA-FLOW.md),
 [engineering review and verification](docs/REVIEW.md), or the
-[completed work list](WORK_PLAN.md).
+[completed work list](docs/archive/WORK_PLAN.md).

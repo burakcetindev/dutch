@@ -2,8 +2,8 @@ import { randomUUID } from 'crypto';
 import { readFileSync } from 'fs';
 // Integration tests are opt-in and refuse to use a non-test database.
 const connection = process.env.TEST_DATABASE_URL;
-if (connection && !new URL(connection).pathname.endsWith('/dutch_test'))
-  throw new Error('Tests require the dedicated dutch_test database.');
+if (connection && !new URL(connection).pathname.endsWith('/woord_test'))
+  throw new Error('Tests require the dedicated woord_test database.');
 if (connection) process.env.DATABASE_URL = connection;
 import pool from '@/lib/db';
 import { VocabularyRepository, ConflictError } from '@/lib/repository';

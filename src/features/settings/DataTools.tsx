@@ -9,7 +9,7 @@ function downloadJSON(value: unknown) {
   );
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'dutch-complete-recovery.json';
+  link.download = 'woord-complete-recovery.json';
   document.body.appendChild(link);
   link.click();
   link.remove();
