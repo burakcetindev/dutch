@@ -5,11 +5,13 @@ import { AnswerResult, Grade, StudySession } from '@/types/learning';
 import { requestJSON, useRemote } from '@/src/hooks/useRemote';
 import { useVocabulary } from '../VocabularyProvider';
 import { ComboMeter } from './ComboMeter';
+import { SessionRecovery } from './SessionRecovery';
 import { Challenge } from './Challenge';
 import { SessionSummary } from './SessionSummary';
 import { achievementDefinitions } from '@/lib/learning/achievements';
 export function StudyPlayer({ id, onEnd }: { id: string; onEnd: () => void }) {
-  const remote = useRemote<StudySession>(`/api/study?id=${id}`, 0, false);
+  const validId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  const remote = useRemote<StudySession>(validId ? `/api/study?id=${id}` : null, 0, false);
   const [session, setSession] = useState<StudySession | null>(null);
   const [feedback, setFeedback] = useState<AnswerResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -81,6 +83,19 @@ export function StudyPlayer({ id, onEnd }: { id: string; onEnd: () => void }) {
     requestId.current = crypto.randomUUID();
     if (feedback.session.status === 'complete') void refresh();
   };
+  if (!session && (!validId || remote.error || error))
+    return (
+      <SessionRecovery
+        message={
+          !validId
+            ? 'This quest link is invalid. Choose an adventure to begin again.'
+            : error || remote.error
+        }
+        busy={busy}
+        onRetry={validId ? () => void perform(refresh) : undefined}
+        onChoose={onEnd}
+      />
+    );
   if (!session)
     return (
       <div className="loading-panel" role="status">
@@ -136,6 +151,7 @@ export function StudyPlayer({ id, onEnd }: { id: string; onEnd: () => void }) {
         best={feedback?.session.bestCombo ?? session.bestCombo}
       />
       <Challenge
+        key={`${session.id}:${session.position}`}
         autoPlay={!!overview?.game.settings.sound}
         session={session}
         feedback={feedback}

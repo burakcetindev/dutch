@@ -22,7 +22,7 @@
 
 ## Verification
 
-The full local suite passes 63 unit/filesystem/PostgreSQL checks and 16 browser/HTTP
+The full local suite passes 63 unit/filesystem/PostgreSQL checks and 18 browser/HTTP
 checks. Coverage includes imports, duplicate and stale writes, concurrent answers,
 scheduler state, daily rewards, session recovery, backups, invalid-restore rollback,
 public-pack installation, filters, navigation, typed corrections, article games and rapid typing under CPU throttling.
@@ -103,3 +103,12 @@ Transitions use the installed React/Next view-transition support, progressive
 CSS motion and finite decorative bursts. Text stays readable during card entry,
 and reduced-motion preferences disable decoration. Data checks compare all
 pre-existing personal fields privately before and after the live upgrade.
+
+## Game error recovery
+
+Unavailable or malformed quest links now offer a route back to the practice
+chooser and a retry action instead of leaving the page on an API loading error.
+This preserves existing sessions and completed learning progress. Questions mount
+with their own local answer state, so a delayed effect from a question transition
+cannot clear newly typed input. Regression coverage includes missing-session
+recovery and a complete ten-question mixed quest, including reload of its results.

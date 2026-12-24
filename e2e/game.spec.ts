@@ -211,3 +211,62 @@ test('editing a lesson example saves a personal version on the main word card', 
   await page.reload();
   await expect(card.locator('.example-translation')).toHaveText('Tomorrow I cycle to work.');
 });
+test('expired and malformed quest links offer recovery without losing saved progress', async ({
+  page,
+  request,
+}) => {
+  const before = await (await request.get('/api/learning')).json();
+  for (const session of [randomUUID(), 'broken-link']) {
+    await page.goto(`/practice?session=${session}`);
+    await expect(
+      page.getByRole('heading', { name: 'Let’s get your adventure back.' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Choose another adventure', exact: true }).click();
+    await expect(page).toHaveURL('http://127.0.0.1:3001/practice');
+    await expect(page.getByRole('button', { name: 'Begin adventure' })).toBeVisible();
+  }
+  const after = await (await request.get('/api/learning')).json();
+  expect(after.game.xp).toBe(before.game.xp);
+  expect(after.game.reviews).toBe(before.game.reviews);
+});
+test('a complete mixed quest keeps typed answers and advances every game step', async ({
+  page,
+  request,
+}) => {
+  const session = await (
+    await request.post('/api/study', {
+      data: {
+        action: 'start',
+        requestId: randomUUID(),
+        options: {
+          mode: 'mixed',
+          size: 10,
+          cram: true,
+        },
+      },
+    })
+  ).json();
+  expect(session.total).toBe(10);
+  await page.goto(`/practice?session=${session.id}`);
+  for (let position = 0; position < session.total; position++) {
+    await expect(page.locator('.session-topline strong')).toHaveText(
+      `${position + 1} of ${session.total}`,
+    );
+    if (await page.locator('.choice-grid button').count())
+      await page.locator('.choice-grid button').first().click();
+    else if (await page.getByRole('button', { name: 'Reveal answer', exact: true }).count()) {
+      await page.getByRole('button', { name: 'Reveal answer', exact: true }).click();
+      await page.getByRole('button', { name: /3 · Got it/ }).click();
+    } else {
+      const answer = page.getByRole('textbox');
+      await answer.fill('een antwoord');
+      await expect(answer).toHaveValue('een antwoord');
+      await page.getByRole('button', { name: 'Check answer', exact: true }).click();
+    }
+    await expect(page.locator('.answer-feedback')).toBeVisible();
+    await page.getByRole('button', { name: /Next challenge|See your results/ }).click();
+  }
+  await expect(page.locator('.session-complete')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.session-complete')).toBeVisible();
+});

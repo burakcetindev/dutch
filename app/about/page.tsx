@@ -1,4 +1,4 @@
-import { version } from '@/package.json';
+import packageInfo from '@/package.json';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 export default function AboutPage() {
@@ -35,7 +35,7 @@ export default function AboutPage() {
           and notes to fit your context. “Mastered” marks a mature review schedule, not certified
           fluency.
         </p>
-        <small>Woord v{version}</small>
+        <small>Woord v{packageInfo.version}</small>
         <h2>Learn in real situations.</h2>
         <p>
           The real-life learning trail includes 313 practical cards across A1, A2, B1 and B2,

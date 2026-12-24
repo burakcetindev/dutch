@@ -40,11 +40,9 @@ export function Challenge({
   const input = useRef<HTMLInputElement>(null);
   const card = useRef<HTMLElement>(null);
   useEffect(() => {
-    setAnswer('');
-    setAudioError('');
     (input.current || card.current)?.focus();
     return () => stopRecording();
-  }, [session.position]);
+  }, []);
   const play = useCallback(async () => {
     if (!question.audio) return;
     setAudioError('');
