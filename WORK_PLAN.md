@@ -1,7 +1,7 @@
 # Dutch learning overhaul work list
 
 - [x] Audit local security and privacy exclusions; initial persistence/performance findings recorded for subsequent stages.
-- [ ] Commit and merge tested reliability fixes into main; synchronize the local branch.
+- [x] Commit and merge tested reliability fixes into main; synchronize the local branch.
 - [ ] Add attributable public dictionary content with structured labels and honest proficiency metadata.
 - [ ] Introduce persistent game progress, daily goals, streaks, XP, badges and learning analytics.
 - [ ] Build varied, server-checked practice: recall, typing, listening, multiple choice and noun articles.
