@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Check, Target } from 'lucide-react';
 import { LearnerSettings } from '@/types/learning';
-import { useVocabulary } from '../VocabularyProvider';
+import { useVocabulary } from '@/src/components/VocabularyProvider';
 import { requestJSON } from '@/src/hooks/useRemote';
 export function Preferences({ initial }: { initial: LearnerSettings }) {
   const { invalidate, notify } = useVocabulary();

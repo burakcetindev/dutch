@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { ThemeProvider, useTheme } from './ThemeProvider';
 import { VocabularyProvider, useVocabulary } from './VocabularyProvider';
-import { XPBar } from './game/XPBar';
+import { XPBar } from '@/src/features/learning/XPBar';
 const links = [
   { href: '/', label: 'Adventure', icon: LayoutDashboard },
   { href: '/practice', label: 'Play & learn', icon: Gamepad2 },

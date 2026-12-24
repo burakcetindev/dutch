@@ -14,9 +14,9 @@ import {
 } from 'lucide-react';
 import { VocabularyWord } from '@/types/vocabulary';
 import { useVocabulary } from '@/src/components/VocabularyProvider';
-import { LevelTrail } from '@/src/components/game/LevelTrail';
-import { WordCard } from '@/src/components/vocabulary/WordCard';
-import { WordDialog } from '@/src/components/vocabulary/WordDialog';
+import { LevelTrail } from '@/src/features/progress/LevelTrail';
+import { WordCard } from '@/src/features/vocabulary/WordCard';
+import { WordDialog } from '@/src/features/vocabulary/WordDialog';
 import { useRemote } from '@/src/hooks/useRemote';
 import { useDebouncedValue } from '@/src/hooks/useDebouncedValue';
 import { levelLabel } from '@/lib/learning/labels';

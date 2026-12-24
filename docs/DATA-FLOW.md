@@ -41,7 +41,7 @@ sequenceDiagram
   API->>API: Check request/position, grade snapshot, compute FSRS state
   API->>DB: Save event, schedule, capped daily XP, badges and next position
   API->>DB: COMMIT
-  API-->>UI: Correction, XP and confirmed next state
+  API-->>UI: Bilingual correction, XP and confirmed next state
   UI-->>Learner: Feedback, then next challenge
   Note over UI,DB: Refresh resumes persisted position; retries reuse the same request ID.
 ```
@@ -51,6 +51,17 @@ listening/cloze answers are checked on the server. Sessions are capped at 30
 questions; UI presets are 5, 10 and 20. Free practice preserves scheduling, while
 scheduled practice prioritizes due reviews and respects the new-word daily budget.
 Completed results link back to a focused free-practice round for missed words.
+
+## Word history and confidence
+
+Progress requests eight entries at a time from `/api/learning/history`. The
+server joins live vocabulary with its scored review events and returns the last
+five attempts per word. The confidence label uses distinct local days with Good
+or Easy results plus the latest grade. Repeating a word many times on the same
+day adds attempts but only one recall day. A subsequent miss marks it for review.
+Free practice counts as evidence and leaves the FSRS schedule unchanged.
+Deleted words leave the word history because their events no longer point to a
+library entry. Their activity still counts in progress totals.
 
 ## Content installation
 

@@ -5,7 +5,7 @@ import { VocabularyWord } from '@/types/vocabulary';
 import { articleFor, levelLabel } from '@/lib/learning/labels';
 import { contextExample } from '@/lib/learning/context';
 import { levels } from '@/lib/validation';
-import { useVocabulary } from '../VocabularyProvider';
+import { useVocabulary } from '@/src/components/VocabularyProvider';
 
 /** Native modal supplies focus trapping, Escape dismissal, and focus restoration. */
 export function WordDialog({

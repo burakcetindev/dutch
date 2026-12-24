@@ -1,21 +1,21 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import './styles/foundation.css';
-import './styles/shell.css';
-import './styles/dashboard.css';
-import './styles/forms.css';
-import './styles/library.css';
-import './styles/study.css';
-import './styles/progress.css';
-import './styles/discover.css';
-import './styles/motion.css';
-import './styles/journey.css';
-import './styles/word-experience.css';
-import './styles/immersive-motion.css';
-import './styles/responsive-1.css';
-import './styles/responsive-2.css';
-import './styles/responsive-3.css';
-import './styles/learning-polish.css';
+import '@/src/styles/base/foundation.css';
+import '@/src/styles/base/shell.css';
+import '@/src/styles/features/dashboard.css';
+import '@/src/styles/base/forms.css';
+import '@/src/styles/features/library.css';
+import '@/src/styles/features/study.css';
+import '@/src/styles/features/progress.css';
+import '@/src/styles/features/discover.css';
+import '@/src/styles/base/motion.css';
+import '@/src/styles/features/journey.css';
+import '@/src/styles/features/word-experience.css';
+import '@/src/styles/base/immersive-motion.css';
+import '@/src/styles/responsive/responsive-1.css';
+import '@/src/styles/responsive/responsive-2.css';
+import '@/src/styles/responsive/responsive-3.css';
+import '@/src/styles/features/learning-polish.css';
 import { Providers } from '@/src/components/Providers';
 export const metadata: Metadata = {
   title: 'Woord — Your Dutch adventure',

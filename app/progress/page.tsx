@@ -16,10 +16,10 @@ import {
   Zap,
 } from 'lucide-react';
 import { useVocabulary } from '@/src/components/VocabularyProvider';
-import { LevelTrail } from '@/src/components/game/LevelTrail';
-import { LearnedShelf } from '@/src/components/game/LearnedShelf';
-import { XPBar } from '@/src/components/game/XPBar';
-import { ActivityPreview } from '@/src/components/dashboard/ActivityPreview';
+import { LevelTrail } from '@/src/features/progress/LevelTrail';
+import { LearnedShelf } from '@/src/features/progress/LearnedShelf';
+import { XPBar } from '@/src/features/learning/XPBar';
+import { ActivityPreview } from '@/src/features/dashboard/ActivityPreview';
 import { achievementDefinitions } from '@/lib/learning/achievements';
 const icons = {
   sparkles: Sparkles,

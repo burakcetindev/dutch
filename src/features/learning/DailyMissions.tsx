@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { BookA, Check, Gift, Sparkles, Target } from 'lucide-react';
 import { GameSummary } from '@/types/learning';
-import { Celebration } from './Celebration';
+import { Celebration } from '@/src/features/practice/Celebration';
 export function DailyMissions({ game }: { game: GameSummary }) {
   const [opened, setOpened] = useState(false);
   const complete = game.today.words >= game.settings.dailyGoal;

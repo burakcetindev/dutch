@@ -23,15 +23,18 @@ flowchart LR
 - `app/api`: HTTP input/output and status codes. SQL and learning rules stay in services.
 - `lib/server/library.ts`: bounded search, filtering, stable sorting, pagination and aggregates.
 - `lib/repository.ts`: complete row mapping, versioned edits, imports and compatibility reviews.
-- `lib/server/study-sessions.ts`: persistent decks, grading, position locks, scheduling and retries.
+- `lib/server/study-deck.ts`: due and new word selection, filters, and mixed formats.
+- `lib/server/study-sessions.ts`: persisted sessions, grading, position locks, scheduling and retries.
+- `lib/server/word-history.ts`: paged review history and evidence of cross-day recall.
 - `lib/server/game-progress.ts`: settings, local-day rewards, streaks and badge evaluation.
 - `lib/learning`: pure labels, answer normalization, exercise construction and achievements;
   the server-only scheduler adapter owns the FSRS model.
 - `lib/server/archive.ts`: consistent full snapshots and explicit atomic recovery.
 - `lib/catalog`: pinned file manifests and idempotent, non-destructive pack installation.
 - `src/hooks`: abortable fetches, bounded cache and debounced search.
-- `src/components`: focused shell, dashboard, challenge, settings and vocabulary components.
-- `app/styles`: semantic styles and responsive groups, each below 500 lines.
+- `src/components`: shared providers and the application shell.
+- `src/features`: dashboard, practice, progress, vocabulary, settings and shared learning components.
+- `src/styles`: semantic styles and responsive groups, each below 500 lines.
 
 ## Client state and performance
 
@@ -106,8 +109,9 @@ external grading service is used.
 `usage` stores a versioned editorial lesson: approximate A1–B2 chapter, situation,
 bilingual example and cue. An optional personal example takes priority. Pack
 upgrades preserve that override and all original word labels and learning data.
-Library filters use the lesson level when present; passport counts are database
-aggregates. Recalled-word queries use the saved daily reward ledger.
+Library filters use the lesson level when present. Passport counts are database
+aggregates. Word history derives its evidence from graded review events, while the
+lifetime recalled word count uses the daily reward ledger.
 
 Sessions store current and best answer combos atomically with the answer event.
 Older recovery files default missing combo fields to zero. Session reads bypass

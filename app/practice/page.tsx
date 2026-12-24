@@ -6,8 +6,8 @@ import { ArrowRight, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { StudyMode, StudySession } from '@/types/learning';
 import { useVocabulary } from '@/src/components/VocabularyProvider';
 import { requestJSON } from '@/src/hooks/useRemote';
-import { ModePicker } from '@/src/components/game/ModePicker';
-import { StudyPlayer } from '@/src/components/game/StudyPlayer';
+import { ModePicker } from '@/src/features/practice/ModePicker';
+import { StudyPlayer } from '@/src/features/practice/StudyPlayer';
 import { levelLabel } from '@/lib/learning/labels';
 function Practice() {
   const params = useSearchParams();

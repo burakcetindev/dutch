@@ -1,7 +1,7 @@
 'use client';
 import { useVocabulary } from '@/src/components/VocabularyProvider';
-import { Preferences } from '@/src/components/settings/Preferences';
-import { DataTools } from '@/src/components/settings/DataTools';
+import { Preferences } from '@/src/features/settings/Preferences';
+import { DataTools } from '@/src/features/settings/DataTools';
 export default function SettingsPage() {
   const { overview } = useVocabulary();
   return (

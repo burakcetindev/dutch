@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, ArrowRight, Eye, Check, X } from 'lucide-react';
 import { AnswerResult, Grade, StudySession } from '@/types/learning';
-import { playRecording, stopRecording } from '../vocabulary/pronunciation';
+import { playRecording, stopRecording } from '@/src/features/vocabulary/pronunciation';
 import { TranslationReveal } from './TranslationReveal';
 import { Celebration } from './Celebration';
 import { levelLabel } from '@/lib/learning/labels';

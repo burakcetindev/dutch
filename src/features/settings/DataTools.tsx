@@ -1,7 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { Download, Upload, ShieldCheck, DatabaseBackup, RefreshCcw } from 'lucide-react';
-import { useVocabulary } from '../VocabularyProvider';
+import { useVocabulary } from '@/src/components/VocabularyProvider';
 import { requestJSON } from '@/src/hooks/useRemote';
 function downloadJSON(value: unknown) {
   const url = URL.createObjectURL(

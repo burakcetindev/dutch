@@ -4,7 +4,7 @@ import { Pencil, Trash2, Volume2, ArrowUpRight, Star, Pause, Play } from 'lucide
 import { VocabularyWord } from '@/types/vocabulary';
 import { articleFor, frequencyLabel, lemma, levelLabel } from '@/lib/learning/labels';
 import { formatPracticeSentence } from '@/lib/practice';
-import { useVocabulary } from '../VocabularyProvider';
+import { useVocabulary } from '@/src/components/VocabularyProvider';
 import { WordDialog } from './WordDialog';
 import { WordExperience } from './WordExperience';
 import { playRecording } from './pronunciation';

@@ -12,16 +12,11 @@ import {
   AnswerResult,
   Grade,
 } from '@/types/learning';
-import {
-  makeStudyItem,
-  gradeAnswer,
-  clozeSentence,
-  variedMode,
-  mixedModeCount,
-} from '@/lib/learning/exercises';
+import { gradeAnswer } from '@/lib/learning/exercises';
 import { localDay } from '@/lib/learning/achievements';
 import { normalizeAnswer, wordLabel } from '@/lib/learning/labels';
 import { reviewIntervals, scheduleFSRS } from '@/lib/learning/scheduler';
+import { buildDeck } from './study-deck';
 import { transaction } from './transaction';
 import { awardXP, learnerSettings, unlockAchievements } from './game-progress';
 
@@ -143,78 +138,14 @@ export async function startSession(options: StudyOptions, requestId: string) {
     );
     if (previous.rows.length) return publicSession(previous.rows[0]);
     const day = localDay(new Date(), settings.timezone);
-    const introduced = await client.query(
-      'SELECT count(*)::int AS count FROM daily_word_rewards WHERE local_day=$1 AND introduced',
-      [day],
-    );
-    const newLimit = Math.max(0, settings.newPerDay - introduced.rows[0].count);
-    const values: unknown[] = [];
-    const clauses = ['NOT suspended'];
-    const param = (value: unknown) => {
-      values.push(value);
-      return `$${values.length}`;
-    };
-    if (options.category && options.category !== 'all')
-      clauses.push(
-        `EXISTS(SELECT 1 FROM unnest(categories) category WHERE lower(btrim(category)) = ${param(options.category.toLowerCase())})`,
-      );
-    if (options.practical) clauses.push('usage IS NOT NULL');
-    if (options.starred) clauses.push('starred');
-    if (options.level && options.level !== 'all')
-      clauses.push(
-        `coalesce(usage->>'level',level) = ANY(${param(options.level.includes('-') ? [options.level, ...options.level.split('-')] : [options.level])}::text[])`,
-      );
-    if (options.ids?.length) clauses.push(`id = ANY(${param(options.ids)}::text[])`);
-    if (options.mode === 'article')
-      clauses.push("(article IN ('de','het') OR pos ~ '^noun[ ,·]+(de|het)( |$|,)')");
-    if (options.mode === 'listening') clauses.push('audio IS NOT NULL');
-    if (options.mode === 'cloze')
-      clauses.push(
-        "coalesce(usage->'personalExample'->>'nl',usage->'example'->>'nl',example_nl,'') <> ''",
-      );
-    if (!options.cram)
-      clauses.push("(progress='new' OR next_review IS NULL OR next_review <= NOW())");
-    // New words are selected by corpus frequency, not by alphabetic accident.
-    const order = options.cram
-      ? 'random()'
-      : "CASE WHEN progress='new' THEN 1 ELSE 0 END, next_review ASC NULLS FIRST, frequency_rank ASC NULLS LAST, review_count, id";
-    const result = await client.query(
-      `SELECT ${vocabularyColumns} FROM vocabulary WHERE ${clauses.join(' AND ')} ORDER BY ${order} LIMIT 500`,
-      values,
-    );
-    let newCount = 0;
-    const chosen = result.rows
-      .map(mapWord)
-      .filter((word) => options.mode !== 'cloze' || clozeSentence(word))
-      .filter((word) => options.cram || word.progress !== 'new' || newCount++ < newLimit)
-      .slice(0, options.size);
-    if (!chosen.length)
+    const items = await buildDeck(client, options, day, settings.newPerDay);
+    if (!items.length)
       return {
         empty: true,
         reason: options.cram
           ? 'No matching words are available. Try another topic or mode.'
           : 'You’re caught up for this selection. Try free practice or come back when a review is due.',
       };
-    const alternatives = await client.query(
-      `SELECT ${vocabularyColumns} FROM vocabulary WHERE NOT suspended ORDER BY frequency_rank NULLS LAST, id LIMIT 200`,
-    );
-    const distractors = alternatives.rows.map(mapWord);
-    const recent =
-      options.mode === 'mixed'
-        ? await client.query(
-            'SELECT DISTINCT ON (word_id) word_id,exercise FROM review_events WHERE word_id=ANY($1::text[]) ORDER BY word_id,reviewed_at DESC,request_id DESC',
-            [chosen.map((word) => word.id)],
-          )
-        : { rows: [] };
-    const previousKinds = new Map(recent.rows.map((row) => [row.word_id, row.exercise]));
-    const offset = options.mode === 'mixed' ? Math.floor(Math.random() * mixedModeCount) : 0;
-    const items = chosen.map((word, index) => {
-      const mode =
-        options.mode === 'mixed'
-          ? variedMode(word, index + offset, previousKinds.get(word.id))
-          : options.mode;
-      return makeStudyItem(word, { ...options, mode }, index, distractors);
-    });
     const id = randomUUID();
     const created = await client.query(
       'INSERT INTO study_sessions(id,request_id,mode,options,items) VALUES($1,$2,$3,$4,$5) RETURNING id,mode,options,items,position,correct,xp,revealed,status,combo,best_combo',

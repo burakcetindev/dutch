@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, BookCheck } from 'lucide-react';
 import type { ExerciseKind, Grade, WordHistoryEntry, WordHistoryPage } from '@/types/learning';
 import { useRemote } from '@/src/hooks/useRemote';
-import { useVocabulary } from '../VocabularyProvider';
+import { useVocabulary } from '@/src/components/VocabularyProvider';
 
 const exercises: Record<ExerciseKind, string> = {
   article: 'Article',

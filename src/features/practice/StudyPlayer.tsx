@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 import { AnswerResult, Grade, StudySession } from '@/types/learning';
 import { requestJSON, useRemote } from '@/src/hooks/useRemote';
-import { useVocabulary } from '../VocabularyProvider';
+import { useVocabulary } from '@/src/components/VocabularyProvider';
 import { ComboMeter } from './ComboMeter';
 import { SessionRecovery } from './SessionRecovery';
 import { Challenge } from './Challenge';

@@ -222,3 +222,41 @@
     gap: 7px;
   }
 }
+
+/* Keep controls and card groups aligned across the dashboard and practice flow. */
+.quest-grid,
+.mode-grid,
+.session-controls,
+.achievement-grid {
+  gap: var(--learning-gap);
+}
+
+.mode-card {
+  border-radius: var(--learning-radius);
+  padding: clamp(14px, 2vw, 22px);
+}
+
+.mode-card > p,
+.session-options > div:first-child > p {
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.mode-card.selected {
+  border-color: var(--violet);
+  box-shadow: 0 3px 0 var(--line);
+}
+
+.challenge-card,
+.progress-hero {
+  border-radius: calc(var(--learning-radius) + 4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mode-card:not(:disabled):active {
+    transform: translateY(1px);
+  }
+  .answer-feedback .feedback-icon {
+    animation: learning-reveal 260ms ease-out both;
+  }
+}

@@ -1,14 +1,14 @@
 'use client';
-import { DailyMissions } from '@/src/components/game/DailyMissions';
+import { DailyMissions } from '@/src/features/learning/DailyMissions';
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Plus, Rocket, Sparkles, Trophy, BookMarked } from 'lucide-react';
 import { useVocabulary } from '@/src/components/VocabularyProvider';
-import { WordDialog } from '@/src/components/vocabulary/WordDialog';
-import { DailyQuest } from '@/src/components/dashboard/DailyQuest';
-import { StatCards } from '@/src/components/dashboard/StatCards';
-import { TopicCards } from '@/src/components/dashboard/TopicCards';
-import { ActivityPreview } from '@/src/components/dashboard/ActivityPreview';
+import { WordDialog } from '@/src/features/vocabulary/WordDialog';
+import { DailyQuest } from '@/src/features/dashboard/DailyQuest';
+import { StatCards } from '@/src/features/dashboard/StatCards';
+import { TopicCards } from '@/src/features/dashboard/TopicCards';
+import { ActivityPreview } from '@/src/features/dashboard/ActivityPreview';
 import { achievementDefinitions } from '@/lib/learning/achievements';
 export default function Home() {
   const { overview, loading, error } = useVocabulary();

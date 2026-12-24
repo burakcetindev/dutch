@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, Flame, Sparkles, Target } from 'lucide-react';
 import { LearningOverview } from '@/types/learning';
-import { Mascot } from '../game/Mascot';
+import { Mascot } from '@/src/features/learning/Mascot';
 export function DailyQuest({ overview }: { overview: LearningOverview }) {
   const { collection, game } = overview;
   const remaining = Math.max(0, game.settings.dailyGoal - game.today.words);

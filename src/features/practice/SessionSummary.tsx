@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, RotateCcw, Target, Zap } from 'lucide-react';
 import { StudySession } from '@/types/learning';
 import { Celebration } from './Celebration';
-import { Mascot } from './Mascot';
+import { Mascot } from '@/src/features/learning/Mascot';
 export function SessionSummary({
   session,
   onRestart,
