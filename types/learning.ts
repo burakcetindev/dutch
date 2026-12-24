@@ -20,6 +20,7 @@ export interface StudyOptions {
   starred?: boolean;
 }
 export interface WordPair {
+  audio?: VocabularyWord['audio'];
   dutch: string;
   english: string;
   dutchTerms?: string[];

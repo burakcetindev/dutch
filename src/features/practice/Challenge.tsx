@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, ArrowRight, Eye, Check, X } from 'lucide-react';
 import { AnswerResult, Grade, StudySession } from '@/types/learning';
-import { playRecording, stopRecording } from '@/src/features/vocabulary/pronunciation';
+import { playRecording, stopPronunciation } from '@/src/features/pronunciation/playback';
+import { PronunciationMenu } from '@/src/features/pronunciation/PronunciationMenu';
 import { TranslationReveal } from './TranslationReveal';
 import { Celebration } from './Celebration';
 import { levelLabel } from '@/lib/learning/labels';
@@ -36,19 +37,24 @@ export function Challenge({
   autoPlay: boolean;
 }) {
   const question = session.question!;
+  const audioOwner = useRef(Symbol('listening'));
+  const dutchPrompt =
+    question.kind === 'article' ||
+    (question.kind === 'recall' && session.options.direction === 'nl-en');
   const [answer, setAnswer] = useState('');
   const [audioError, setAudioError] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const card = useRef<HTMLElement>(null);
   useEffect(() => {
     (input.current || card.current)?.focus();
-    return () => stopRecording();
+    const owner = audioOwner.current;
+    return () => stopPronunciation(owner);
   }, []);
   const play = useCallback(async () => {
     if (!question.audio) return;
     setAudioError('');
     try {
-      await playRecording(question.audio);
+      await playRecording(question.audio, audioOwner.current);
     } catch {
       setAudioError(
         'The recording is unavailable right now. You can refresh or end this session and choose another mode.',
@@ -85,16 +91,10 @@ export function Challenge({
           </div>
         ) : (
           <>
-            <h2
-              lang={
-                (question.kind === 'recall' && session.options.direction === 'nl-en') ||
-                question.kind === 'article'
-                  ? 'nl'
-                  : 'en'
-              }
-            >
-              {question.prompt}
-            </h2>
+            <h2 lang={dutchPrompt ? 'nl' : 'en'}>{question.prompt}</h2>
+            {dutchPrompt && !feedback && !question.answer && (
+              <PronunciationMenu key="prompt-voice" word={question.prompt} />
+            )}
             {question.kind === 'cloze' && (
               <p className="cloze-sentence" lang="nl">
                 {question.sentence}

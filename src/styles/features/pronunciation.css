@@ -1,0 +1,72 @@
+.pronunciation-menu {
+  min-width: 0;
+  text-align: start;
+  justify-self: start;
+  max-width: 100%;
+}
+
+.pronunciation-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--violet-dark);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.pronunciation-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pronunciation-menu[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+
+.pronunciation-controls {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.pronunciation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pronunciation-controls label {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.pronunciation-controls select {
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px;
+}
+
+.pronunciation-controls a {
+  text-decoration: underline;
+}
+
+.word-experience > .pronunciation-menu {
+  margin-bottom: 10px;
+}
+
+.challenge-card > .pronunciation-menu {
+  margin: 0 0 12px;
+}

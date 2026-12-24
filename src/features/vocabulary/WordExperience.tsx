@@ -4,7 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Lightbulb, RotateCcw, ArrowRight, CalendarClock } from 'lucide-react';
 import { VocabularyWord } from '@/types/vocabulary';
-import { lemma } from '@/lib/learning/labels';
+import { PronunciationMenu } from '@/src/features/pronunciation/PronunciationMenu';
+import { lemma, wordLabel } from '@/lib/learning/labels';
 export function WordExperience({ word }: { word: VocabularyWord }) {
   const [now] = useState(() => Date.now());
   const [flipped, setFlipped] = useState(false);
@@ -38,6 +39,12 @@ export function WordExperience({ word }: { word: VocabularyWord }) {
   };
   return (
     <div className="word-experience">
+      <PronunciationMenu
+        key={`${word.id}:${flipped}`}
+        word={wordLabel(word)}
+        sentence={flipped ? undefined : example?.nl}
+        audio={word.audio}
+      />
       <div className="situation-caption">
         <span>{word.usage?.situation || 'IN EVERYDAY DUTCH'}</span>
         {word.usage && <small>{word.usage.level} lesson</small>}

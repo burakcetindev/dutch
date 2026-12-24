@@ -1,13 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { Pencil, Trash2, Volume2, ArrowUpRight, Star, Pause, Play } from 'lucide-react';
+import { Pencil, Trash2, ArrowUpRight, Star, Pause, Play } from 'lucide-react';
 import { VocabularyWord } from '@/types/vocabulary';
 import { articleFor, frequencyLabel, lemma, levelLabel } from '@/lib/learning/labels';
 import { formatPracticeSentence } from '@/lib/practice';
 import { useVocabulary } from '@/src/components/VocabularyProvider';
 import { WordDialog } from './WordDialog';
 import { WordExperience } from './WordExperience';
-import { playRecording } from './pronunciation';
 
 export function WordCard({ word }: { word: VocabularyWord }) {
   const { update, remove, pending } = useVocabulary();
@@ -60,15 +59,6 @@ export function WordCard({ word }: { word: VocabularyWord }) {
           {article && <span className="word-article">{article} </span>}
           {article ? lemma(word) : word.dutch}
         </h2>
-        {word.audio && (
-          <button
-            className="icon-button"
-            aria-label={`Hear ${word.dutch}`}
-            onClick={() => void save(() => playRecording(word.audio!))}
-          >
-            <Volume2 size={18} />
-          </button>
-        )}
       </div>
       <p className="word-meaning">{word.english}</p>
       <p className="word-pos">

@@ -11,6 +11,7 @@ export function wordPair(word: VocabularyWord): WordPair {
   const english = word.usage?.meaning || word.english;
   return {
     dutch: wordLabel(word),
+    audio: word.audio,
     english,
     dutchTerms: [
       wordLabel(word),

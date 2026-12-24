@@ -15,7 +15,7 @@ export async function wordHistory(page: number): Promise<WordHistoryPage> {
         WHERE correct IS NOT NULL AND word_id IS NOT NULL
         GROUP BY word_id
       )
-      SELECT v.id, v.dutch, v.english, v.article, v.pos, h.*, recent.items
+      SELECT v.id, v.dutch, v.english, v.article, v.pos, v.audio, h.*, recent.items
       FROM history h
       JOIN vocabulary v ON v.id=h.word_id
       CROSS JOIN LATERAL (
@@ -36,6 +36,7 @@ export async function wordHistory(page: number): Promise<WordHistoryPage> {
         id: row.id,
         dutch: wordLabel(row),
         english: row.english,
+        audio: row.audio || undefined,
         attempts: row.attempts,
         correct: row.correct,
         strongDays: row.strong_days,

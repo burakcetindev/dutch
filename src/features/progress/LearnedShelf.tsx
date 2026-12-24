@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, BookCheck } from 'lucide-react';
 import type { ExerciseKind, Grade, WordHistoryEntry, WordHistoryPage } from '@/types/learning';
+import { PronunciationMenu } from '@/src/features/pronunciation/PronunciationMenu';
 import { useRemote } from '@/src/hooks/useRemote';
 import { useVocabulary } from '@/src/components/VocabularyProvider';
 
@@ -44,6 +45,7 @@ function WordHistoryCard({ word }: { word: WordHistoryEntry }) {
         {word.correct}/{word.attempts} correct · {word.strongDays} recall{' '}
         {word.strongDays === 1 ? 'day' : 'days'}
       </p>
+      <PronunciationMenu word={word.dutch} audio={word.audio} />
       <details>
         <summary>Recent attempts</summary>
         <ol>
