@@ -1,0 +1,307 @@
+.level-trail {
+  margin: 0 0 26px;
+}
+.level-trail .section-heading p,
+.learned-shelf .section-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 9px 0 0;
+}
+.chapter-grid,
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.chapter-card {
+  --chapter: var(--violet);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 20px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+}
+.chapter-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--chapter);
+}
+.chapter-a2 {
+  --chapter: var(--amber-ink);
+}
+.chapter-b1 {
+  --chapter: var(--mint-ink);
+}
+.chapter-b2 {
+  --chapter: var(--sky-ink);
+}
+.chapter-marker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--chapter);
+  margin-bottom: 18px;
+}
+.chapter-marker strong {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 17px;
+}
+.chapter-card h3 {
+  font-size: 16px;
+  margin: 0 0 9px;
+}
+.chapter-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  min-height: 40px;
+  margin: 0 0 20px;
+}
+.chapter-card progress,
+.mission-card progress {
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--soft);
+  accent-color: var(--chapter, var(--violet));
+}
+.chapter-card progress::-webkit-progress-bar,
+.mission-card progress::-webkit-progress-bar {
+  background: var(--soft);
+}
+.chapter-card progress::-webkit-progress-value,
+.mission-card progress::-webkit-progress-value {
+  background: var(--chapter, var(--violet));
+  border-radius: 20px;
+  transition: width 400ms ease;
+}
+.chapter-card > small {
+  color: var(--muted);
+  font-size: 10px;
+  margin: 9px 0 17px;
+}
+.chapter-card > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+.chapter-card a {
+  color: var(--violet);
+  font-size: 12px;
+  font-weight: 700;
+}
+.chapter-card a:last-child {
+  background: var(--soft);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+.lesson-disclaimer {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 17px;
+}
+.daily-missions {
+  margin: 28px 0;
+}
+.daily-missions > .section-heading > small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.mission-card,
+.daily-stamp {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 23px;
+  min-height: 225px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  position: relative;
+}
+.mission-card {
+  transition:
+    transform 180ms,
+    border-color 180ms;
+}
+.mission-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--violet);
+}
+.mission-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  color: var(--violet);
+}
+.mission-card.complete .mission-icon {
+  color: var(--mint-ink);
+}
+.mission-card h3 {
+  font-size: 14px;
+  margin: 0;
+}
+.mission-card p,
+.daily-stamp p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0 0 9px;
+  flex: 1;
+}
+.mission-card > small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.daily-stamp {
+  text-align: center;
+  align-items: center;
+  border-style: dashed;
+  background: var(--soft);
+}
+.daily-stamp > svg {
+  color: var(--violet);
+}
+.daily-stamp > strong {
+  font-size: 15px;
+}
+.daily-stamp.unlocked {
+  border-color: var(--violet);
+}
+.stamp-reveal {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  font-weight: 700;
+  color: var(--violet);
+  position: relative;
+  width: 100%;
+  font-size: 13px;
+}
+.stamp-reveal small,
+.stamp-reveal a {
+  display: block;
+  margin-top: 9px;
+  font-size: 11px;
+}
+.learned-shelf {
+  margin: 26px 0;
+}
+.learned-word-cloud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.learned-word-cloud a {
+  background: var(--soft);
+  padding: 16px;
+  border-radius: 14px;
+  transition: transform 180ms;
+  min-width: 0;
+}
+.learned-word-cloud a:hover {
+  transform: translateY(-3px);
+}
+.learned-word-cloud strong {
+  font-size: 15px;
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--violet);
+}
+.learned-word-cloud small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-top: 7px;
+}
+.learned-empty {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--muted);
+  padding: 20px 0 0;
+}
+.learned-empty p {
+  font-size: 13px;
+  flex: 1;
+}
+@media (max-width: 1100px) {
+  .chapter-grid,
+  .mission-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .learned-word-cloud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .chapter-card {
+    padding: 16px;
+  }
+  .chapter-card p {
+    min-height: 58px;
+  }
+  .chapter-card h3 {
+    min-height: 38px;
+    line-height: 1.4;
+    font-size: 14px;
+  }
+  .chapter-marker strong {
+    font-size: 14px;
+  }
+  .chapter-card > small {
+    min-height: 25px;
+    line-height: 1.5;
+  }
+  .chapter-card a {
+    font-size: 11px;
+  }
+  .mission-card,
+  .daily-stamp {
+    padding: 17px;
+  }
+  .mission-card h3 {
+    min-height: 35px;
+    line-height: 1.4;
+  }
+  .mission-card p {
+    min-height: 65px;
+  }
+  .daily-missions > .section-heading > small {
+    display: none;
+  }
+  .level-trail .section-heading {
+    align-items: flex-start;
+  }
+  .level-trail .section-heading > .text-link {
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+  .learned-empty {
+    flex-wrap: wrap;
+  }
+  .learned-empty p {
+    flex-basis: 70%;
+  }
+}

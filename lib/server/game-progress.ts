@@ -77,7 +77,7 @@ export async function gameSummary(client: PoolClient, now = new Date()): Promise
   const settings = await learnerSettings(client);
   const today = localDay(now, settings.timezone);
   const activity = await client.query(
-    `SELECT local_day::text AS day,count(*)::int AS reviews,count(*) FILTER(WHERE correct)::int AS correct,sum(xp)::int AS xp FROM review_events WHERE local_day IS NOT NULL GROUP BY local_day ORDER BY local_day`,
+    `SELECT local_day::text AS day,count(*)::int AS reviews,count(*) FILTER(WHERE correct)::int AS correct,sum(xp)::int AS xp,count(*) FILTER(WHERE exercise='article' AND correct)::int AS articles FROM review_events WHERE local_day IS NOT NULL GROUP BY local_day ORDER BY local_day`,
   );
   const rewards = await client.query(
     'SELECT local_day::text AS day,count(*)::int AS words FROM daily_word_rewards GROUP BY local_day',

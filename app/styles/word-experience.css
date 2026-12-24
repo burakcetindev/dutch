@@ -1,0 +1,237 @@
+.word-experience {
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 15px;
+  padding: 16px;
+  margin: 14px 0;
+}
+.situation-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.situation-caption > span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.045em;
+  color: var(--violet);
+  text-transform: uppercase;
+}
+.situation-caption > small {
+  font-size: 9px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.situation-example {
+  min-height: 100px;
+  animation: example-reveal 220ms ease both;
+}
+.situation-example p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 9px;
+  overflow-wrap: anywhere;
+}
+.situation-example mark {
+  background: transparent;
+  color: var(--violet);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+.situation-example .example-translation {
+  color: var(--muted);
+  font-size: 12px;
+}
+.recall-invitation {
+  display: block;
+  font-size: 11px;
+  color: var(--violet);
+  padding: 8px 0 0;
+}
+.example-flip {
+  color: var(--violet);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 7px 0;
+}
+.memory-cue {
+  border-top: 1px solid var(--line);
+  margin-top: 8px;
+  padding-top: 11px;
+}
+.memory-cue summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+.memory-cue p {
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+.memory-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 14px 0 9px;
+}
+.memory-stage-pips {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.memory-stage-pips i {
+  width: 15px;
+  height: 5px;
+  background: var(--line);
+  border-radius: 6px;
+  transition: background 200ms;
+}
+.memory-stage-pips .filled {
+  background: var(--violet);
+}
+.memory-stage > span {
+  font-size: 10px;
+  color: var(--muted);
+}
+.next-word-review {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 10px;
+}
+.word-practice-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--violet);
+  font-weight: 800;
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.feedback-situation {
+  text-align: left;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 20px 0;
+  animation: feedback-pop 220ms ease both;
+}
+.feedback-situation p {
+  margin: 10px 0 0;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.feedback-situation p + p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.feedback-situation small {
+  display: block;
+  color: var(--muted);
+  margin-top: 13px;
+  line-height: 1.7;
+  font-size: 11px;
+}
+.combo-meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  margin: 0 0 18px;
+  padding: 13px 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 15px;
+  transition: background 200ms;
+}
+.combo-meter > span,
+.combo-meter > small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+}
+.combo-meter.on-a-roll {
+  color: var(--violet);
+  background: var(--soft);
+}
+.combo-pips {
+  display: flex;
+  gap: 6px;
+}
+.combo-pips i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line);
+  transition:
+    background 180ms,
+    transform 180ms;
+}
+.combo-pips i.lit {
+  background: var(--violet);
+  transform: scale(1.12);
+}
+.combo-summary {
+  color: var(--violet);
+  font-weight: 700;
+}
+@keyframes example-reveal {
+  from {
+    transform: translateY(5px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (max-width: 600px) {
+  .combo-meter {
+    padding: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .combo-meter > small {
+    font-size: 10px;
+  }
+  .combo-meter > span {
+    font-size: 10px;
+  }
+  .combo-pips {
+    gap: 4px;
+  }
+  .combo-pips i {
+    width: 7px;
+    height: 7px;
+  }
+  .feedback-situation {
+    padding: 16px;
+  }
+}
+.library-chapters {
+  margin-bottom: 22px;
+}
+.library-chapters > summary {
+  color: var(--violet);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 0 15px;
+}

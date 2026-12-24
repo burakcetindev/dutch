@@ -1,0 +1,164 @@
+.page-route {
+  animation: route-arrive 260ms ease both;
+}
+.button,
+.icon-button,
+.filter-chip,
+.nav-link,
+.word-practice-link,
+.example-flip {
+  transition:
+    transform 150ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.button:active,
+.filter-chip:active {
+  transform: translateY(2px) scale(0.98);
+}
+.icon-button:active {
+  transform: scale(0.88);
+}
+.nav-link:hover > svg,
+.example-flip:hover > svg {
+  transform: rotate(-8deg) scale(1.08);
+}
+.nav-link > svg,
+.example-flip > svg {
+  transition: transform 180ms ease;
+}
+.favorite-button.selected svg {
+  animation: favorite-pop 320ms ease both;
+}
+.word-card {
+  animation: card-arrive 240ms ease both;
+}
+.word-card:nth-child(3n + 2) {
+  animation-delay: 30ms;
+}
+.word-card:nth-child(3n + 3) {
+  animation-delay: 60ms;
+}
+.word-details[open] > *:not(summary) {
+  animation: detail-arrive 180ms ease both;
+}
+.challenge-card,
+.session-complete {
+  position: relative;
+  overflow: hidden;
+}
+.celebration {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.celebration i {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  color: #8760d1;
+  font-style: normal;
+  opacity: 0;
+  font-size: 13px;
+  animation: little-spark 700ms ease-out both;
+  animation-delay: calc(var(--i) * 18ms);
+}
+.celebration i:nth-child(3n) {
+  color: #e7ad44;
+}
+.celebration i:nth-child(3n + 1) {
+  color: #338a76;
+}
+.celebration.burst i {
+  font-size: 18px;
+}
+::view-transition-old(.page-swap) {
+  animation: route-leave 140ms ease both;
+}
+::view-transition-new(.page-swap) {
+  animation: route-arrive 240ms ease both;
+}
+@keyframes route-arrive {
+  from {
+    transform: translateY(7px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes route-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes card-arrive {
+  from {
+    transform: translateY(6px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes detail-arrive {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes favorite-pop {
+  0% {
+    transform: scale(0.65) rotate(-15deg);
+  }
+  65% {
+    transform: scale(1.22) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes little-spark {
+  0% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 36deg)) translateY(0) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 36deg)) translateY(-125px) rotate(80deg) scale(0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-route,
+  .word-card,
+  .word-details[open] > *:not(summary),
+  .situation-example,
+  .feedback-situation,
+  .celebration i,
+  .favorite-button.selected svg {
+    animation: none !important;
+  }
+  .celebration {
+    display: none;
+  }
+  .chapter-card:hover,
+  .mission-card:hover,
+  .learned-word-cloud a:hover,
+  .button:active,
+  .icon-button:active,
+  .filter-chip:active {
+    transform: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

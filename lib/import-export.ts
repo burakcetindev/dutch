@@ -43,6 +43,7 @@ export function parseRows(rows: unknown[]): VocabularyWord[] {
       english: get('english', 'English', 'English Translation'),
       pos: get('pos', 'POS', 'Part of Speech', 'Grammar Note') || '',
       forms: object(get('forms', 'Forms')),
+      usage: object(get('usage', 'Real-life lesson')),
       audio: object(get('audio', 'Audio')),
       article: get('article', 'Article'),
       meanings: list(get('meanings', 'Meanings')),
@@ -167,6 +168,7 @@ export function vocabularyCSV(words: VocabularyWord[]): string {
     'Forms',
     'Audio',
     'Scheduler State',
+    'Real-life lesson',
     'Export Format',
   ];
   const quote = (v: unknown) => {
@@ -207,6 +209,7 @@ export function vocabularyCSV(words: VocabularyWord[]): string {
     w.forms ? JSON.stringify(w.forms) : '',
     w.audio ? JSON.stringify(w.audio) : '',
     w.fsrsCard ? JSON.stringify(w.fsrsCard) : '',
+    w.usage ? JSON.stringify(w.usage) : '',
     'dutch-vocab-v2',
   ]);
   return '\uFEFF' + [headers, ...rows].map((row) => row.map(quote).join(',')).join('\r\n');

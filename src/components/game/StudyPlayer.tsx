@@ -4,11 +4,12 @@ import { ArrowLeft, Sparkles } from 'lucide-react';
 import { AnswerResult, Grade, StudySession } from '@/types/learning';
 import { requestJSON, useRemote } from '@/src/hooks/useRemote';
 import { useVocabulary } from '../VocabularyProvider';
+import { ComboMeter } from './ComboMeter';
 import { Challenge } from './Challenge';
 import { SessionSummary } from './SessionSummary';
 import { achievementDefinitions } from '@/lib/learning/achievements';
 export function StudyPlayer({ id, onEnd }: { id: string; onEnd: () => void }) {
-  const remote = useRemote<StudySession>(`/api/study?id=${id}`);
+  const remote = useRemote<StudySession>(`/api/study?id=${id}`, 0, false);
   const [session, setSession] = useState<StudySession | null>(null);
   const [feedback, setFeedback] = useState<AnswerResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -129,6 +130,10 @@ export function StudyPlayer({ id, onEnd }: { id: string; onEnd: () => void }) {
         max={session.total}
         value={session.position + (feedback ? 1 : 0)}
         aria-label="Session progress"
+      />
+      <ComboMeter
+        combo={feedback?.session.combo ?? session.combo}
+        best={feedback?.session.bestCombo ?? session.bestCombo}
       />
       <Challenge
         autoPlay={!!overview?.game.settings.sound}

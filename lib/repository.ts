@@ -7,7 +7,7 @@ import { ReviewRating } from './review';
 import { scheduleFSRS } from './learning/scheduler';
 
 export const vocabularyColumns =
-  'id, dutch, english, pos, level, categories, functions, contexts, example_nl, example_en, progress, practice, notes, grammar_present, grammar_past, grammar_future, grammar_separable, created_at, updated_at, last_reviewed, next_review, interval_days, review_count, article, meanings, source, frequency_rank, pack_id, starred, suspended, fsrs_card, forms, audio';
+  'id, dutch, english, pos, level, categories, functions, contexts, example_nl, example_en, progress, practice, notes, grammar_present, grammar_past, grammar_future, grammar_separable, created_at, updated_at, last_reviewed, next_review, interval_days, review_count, article, meanings, source, frequency_rank, pack_id, starred, suspended, fsrs_card, forms, audio, usage';
 const columns = vocabularyColumns;
 const dateString = (value: Date | string | null) =>
   value ? new Date(value).toISOString() : undefined;
@@ -19,6 +19,7 @@ export function mapWord(row: QueryResultRow): VocabularyWord {
     dutch: row.dutch,
     english: row.english,
     pos: row.pos || '',
+    usage: row.usage || undefined,
     audio: row.audio || undefined,
     forms: row.forms || undefined,
     article: row.article || undefined,
@@ -66,6 +67,7 @@ export function mergeWord(existing: VocabularyWord, incoming: VocabularyWord): V
       : [];
   return {
     ...existing,
+    usage: existing.usage || incoming.usage,
     pos: existing.pos || incoming.pos,
     forms:
       existing.forms || incoming.forms
@@ -219,6 +221,7 @@ export class VocabularyRepository {
       w.fsrsCard ? JSON.stringify(w.fsrsCard) : null,
       w.forms ? JSON.stringify(w.forms) : null,
       w.audio ? JSON.stringify(w.audio) : null,
+      w.usage ? JSON.stringify(w.usage) : null,
     ];
   }
 

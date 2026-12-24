@@ -1,0 +1,5 @@
+ALTER TABLE vocabulary ADD COLUMN IF NOT EXISTS usage JSONB;
+CREATE INDEX IF NOT EXISTS idx_vocabulary_lesson ON vocabulary ((usage->>'level')) WHERE usage IS NOT NULL;
+ALTER TABLE vocabulary ALTER COLUMN level SET DEFAULT 'unassessed';
+ALTER TABLE study_sessions ADD COLUMN IF NOT EXISTS combo INTEGER NOT NULL DEFAULT 0 CHECK (combo BETWEEN 0 AND 30);
+ALTER TABLE study_sessions ADD COLUMN IF NOT EXISTS best_combo INTEGER NOT NULL DEFAULT 0 CHECK (best_combo BETWEEN 0 AND 30);

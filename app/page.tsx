@@ -1,4 +1,5 @@
 'use client';
+import { DailyMissions } from '@/src/components/game/DailyMissions';
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Plus, Rocket, Sparkles, Trophy, BookMarked } from 'lucide-react';
@@ -97,6 +98,7 @@ export default function Home() {
           Refreshing your progress…
         </span>
       )}
+      {overview && <DailyMissions game={overview.game} />}
       {adding && <WordDialog onClose={() => setAdding(false)} />}
     </>
   );

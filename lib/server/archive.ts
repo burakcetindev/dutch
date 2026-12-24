@@ -17,6 +17,8 @@ const tables = [
       'position',
       'correct',
       'xp',
+      'combo',
+      'best_combo',
       'revealed',
       'status',
       'created_at',
@@ -185,7 +187,7 @@ async function restoreTable(
     const values = table.columns.map((column) =>
       (table.json as readonly string[]).includes(column)
         ? JSON.stringify(row[column])
-        : (row[column] ?? null),
+        : (row[column] ?? (['combo', 'best_combo'].includes(column) ? 0 : null)),
     );
     try {
       await client.query(

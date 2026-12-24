@@ -1,4 +1,5 @@
 'use client';
+import { ViewTransition } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -112,7 +113,11 @@ function Shell({ children }: { children: React.ReactNode }) {
             {notice && <Sparkles size={17} />}
             <span>{notice}</span>
           </div>
-          {children}
+          <ViewTransition name="page-content" share="page-swap" default="none">
+            <div key={pathname} className="page-route">
+              {children}
+            </div>
+          </ViewTransition>
         </main>
         <footer className="page-footer">
           <span>Rustig aan. Je komt er wel.</span>

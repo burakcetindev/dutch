@@ -37,6 +37,9 @@ export function studyOptions(input: unknown): StudyOptions {
   const size = raw.size ?? 10;
   if (!Number.isInteger(size) || Number(size) < 1 || Number(size) > 30)
     throw new ValidationError('A session must contain between 1 and 30 challenges.');
+  for (const key of ['practical', 'starred'])
+    if (raw[key] !== undefined && typeof raw[key] !== 'boolean')
+      throw new ValidationError('Invalid lesson filter.');
   const direction = raw.direction ?? 'nl-en';
   if (!['nl-en', 'en-nl'].includes(String(direction)))
     throw new ValidationError('Choose a valid direction.');
@@ -61,6 +64,8 @@ export function studyOptions(input: unknown): StudyOptions {
     level: raw.level as string,
     cram: !!raw.cram,
     ids: raw.ids as string[] | undefined,
+    practical: raw.practical === true,
+    starred: raw.starred === true,
   };
 }
 
@@ -76,12 +81,12 @@ async function publicSession(row: QueryResultRow): Promise<StudySession> {
       choices: item.choices,
       sentence: item.sentence,
       pos: item.word.pos,
-      level: item.word.level,
+      level: item.word.usage?.level || item.word.level,
       audio: item.kind === 'listening' ? item.word.audio : undefined,
     };
     if (row.revealed && item.kind === 'recall') {
       question.answer = item.answer;
-      question.example = item.word.example;
+      question.example = item.word.usage?.example || item.word.example;
       question.intervals = row.options.cram
         ? { again: 'Practice', hard: 'Practice', good: 'Practice', easy: 'Practice' }
         : await reviewIntervals(item.word);
@@ -90,6 +95,8 @@ async function publicSession(row: QueryResultRow): Promise<StudySession> {
   return {
     id: row.id,
     mode: row.mode,
+    combo: row.combo || 0,
+    bestCombo: row.best_combo || 0,
     position: row.position,
     total: items.length,
     correct: row.correct,
@@ -104,7 +111,7 @@ async function publicSession(row: QueryResultRow): Promise<StudySession> {
 export async function getSession(id: string) {
   return transaction(async (client) => {
     const result = await client.query(
-      'SELECT id,mode,options,items,position,correct,xp,revealed,status FROM study_sessions WHERE id=$1',
+      'SELECT id,mode,options,items,position,correct,xp,revealed,status,combo,best_combo FROM study_sessions WHERE id=$1',
       [id],
     );
     if (!result.rows.length) return undefined;
@@ -123,7 +130,7 @@ export async function startSession(options: StudyOptions, requestId: string) {
   return transaction(async (client) => {
     const settings = await learnerSettings(client, true);
     const previous = await client.query(
-      "SELECT id,mode,options,items,position,correct,xp,revealed,status FROM study_sessions WHERE request_id=$1 OR status='active' ORDER BY created_at DESC LIMIT 1",
+      "SELECT id,mode,options,items,position,correct,xp,revealed,status,combo,best_combo FROM study_sessions WHERE request_id=$1 OR status='active' ORDER BY created_at DESC LIMIT 1",
       [requestId],
     );
     if (previous.rows.length) return publicSession(previous.rows[0]);
@@ -143,15 +150,18 @@ export async function startSession(options: StudyOptions, requestId: string) {
       clauses.push(
         `EXISTS(SELECT 1 FROM unnest(categories) category WHERE lower(btrim(category)) = ${param(options.category.toLowerCase())})`,
       );
+    if (options.practical) clauses.push('usage IS NOT NULL');
+    if (options.starred) clauses.push('starred');
     if (options.level && options.level !== 'all')
       clauses.push(
-        `level = ANY(${param(options.level.includes('-') ? [options.level, ...options.level.split('-')] : [options.level])}::text[])`,
+        `coalesce(usage->>'level',level) = ANY(${param(options.level.includes('-') ? [options.level, ...options.level.split('-')] : [options.level])}::text[])`,
       );
     if (options.ids?.length) clauses.push(`id = ANY(${param(options.ids)}::text[])`);
     if (options.mode === 'article')
       clauses.push("(article IN ('de','het') OR pos ~ '^noun[ ,·]+(de|het)( |$|,)')");
     if (options.mode === 'listening') clauses.push('audio IS NOT NULL');
-    if (options.mode === 'cloze') clauses.push("coalesce(example_nl,'') <> ''");
+    if (options.mode === 'cloze')
+      clauses.push("coalesce(usage->'example'->>'nl',example_nl,'') <> ''");
     if (!options.cram)
       clauses.push("(progress='new' OR next_review IS NULL OR next_review <= NOW())");
     // New words are selected by corpus frequency, not by alphabetic accident.
@@ -181,7 +191,7 @@ export async function startSession(options: StudyOptions, requestId: string) {
     const items = chosen.map((word, index) => makeStudyItem(word, options, index, distractors));
     const id = randomUUID();
     const created = await client.query(
-      'INSERT INTO study_sessions(id,request_id,mode,options,items) VALUES($1,$2,$3,$4,$5) RETURNING id,mode,options,items,position,correct,xp,revealed,status',
+      'INSERT INTO study_sessions(id,request_id,mode,options,items) VALUES($1,$2,$3,$4,$5) RETURNING id,mode,options,items,position,correct,xp,revealed,status,combo,best_combo',
       [id, requestId, options.mode, JSON.stringify(options), JSON.stringify(items)],
     );
     return publicSession(created.rows[0]);
@@ -191,7 +201,7 @@ export async function startSession(options: StudyOptions, requestId: string) {
 export async function revealSession(id: string, position: number) {
   return transaction(async (client) => {
     const result = await client.query(
-      'SELECT id,mode,options,items,position,correct,xp,revealed,status FROM study_sessions WHERE id=$1 FOR UPDATE',
+      'SELECT id,mode,options,items,position,correct,xp,revealed,status,combo,best_combo FROM study_sessions WHERE id=$1 FOR UPDATE',
       [id],
     );
     const row = result.rows[0];
@@ -219,7 +229,7 @@ export async function answerSession(input: {
   return transaction(async (client) => {
     const settings = await learnerSettings(client, true);
     const found = await client.query(
-      'SELECT id,mode,options,items,position,correct,xp,revealed,status FROM study_sessions WHERE id=$1 FOR UPDATE',
+      'SELECT id,mode,options,items,position,correct,xp,revealed,status,combo,best_combo FROM study_sessions WHERE id=$1 FOR UPDATE',
       [input.id],
     );
     const row = found.rows[0];
@@ -252,6 +262,7 @@ export async function answerSession(input: {
       !row.options.cram &&
       wordLabel(word) === wordLabel(item.word) &&
       word.english === item.word.english &&
+      JSON.stringify(word.usage) === JSON.stringify(item.word.usage) &&
       (item.kind !== 'cloze' || word.example?.nl === item.word.example?.nl);
     let nextReview: string | undefined;
     if (scheduled && word) {
@@ -284,7 +295,7 @@ export async function answerSession(input: {
     const position = row.position + 1;
     const status = position === row.items.length ? 'complete' : 'active';
     const updated = await client.query(
-      'UPDATE study_sessions SET position=$2,correct=correct+$3,xp=xp+$4,revealed=FALSE,status=$5,updated_at=clock_timestamp() WHERE id=$1 RETURNING id,mode,options,items,position,correct,xp,revealed,status',
+      'UPDATE study_sessions SET position=$2,correct=correct+$3,xp=xp+$4,revealed=FALSE,status=$5,combo=CASE WHEN $3=1 THEN combo+1 ELSE 0 END,best_combo=greatest(best_combo,CASE WHEN $3=1 THEN combo+1 ELSE 0 END),updated_at=clock_timestamp() WHERE id=$1 RETURNING id,mode,options,items,position,correct,xp,revealed,status,combo,best_combo',
       [input.id, position, judged.correct ? 1 : 0, xp, status],
     );
     const result: AnswerResult = {
@@ -292,6 +303,9 @@ export async function answerSession(input: {
       wordId: item.word.id,
       correct: judged.correct,
       expected: item.answer,
+      example: item.word.usage?.example || item.word.example,
+      situation: item.word.usage?.situation,
+      cue: item.word.usage?.cue,
       explanation:
         (judged.explanation ||
           (judged.correct

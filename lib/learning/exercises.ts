@@ -4,9 +4,10 @@ import { articleFor, lemma, normalizeAnswer, wordLabel } from './labels';
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function clozeSentence(word: VocabularyWord) {
-  if (!word.example?.nl || word.example.nl.length > 250) return undefined;
+  const example = word.usage?.example || word.example;
+  if (!example?.nl || example.nl.length > 600) return undefined;
   const pattern = new RegExp(`(^|[^\\p{L}])${escape(lemma(word))}(?=$|[^\\p{L}])`, 'iu');
-  return pattern.test(word.example.nl) ? word.example.nl.replace(pattern, '$1_____') : undefined;
+  return pattern.test(example.nl) ? example.nl.replace(pattern, '$1_____') : undefined;
 }
 
 /** Construct exercises only when their required data actually exists. */
@@ -56,21 +57,22 @@ export function makeStudyItem(
       choices = [...choices.slice(offset), ...choices.slice(0, offset)];
     }
   }
+  const meaning = word.usage?.meaning || word.english;
   const prompt =
     kind === 'article'
       ? lemma(word)
       : kind === 'listening'
         ? 'Listen, then write what you hear.'
         : kind === 'cloze'
-          ? word.english
+          ? meaning
           : kind === 'recall' && options.direction === 'nl-en'
             ? wordLabel(word)
-            : word.english;
+            : meaning;
   return {
     word,
     kind,
     prompt,
-    answer: kind === 'recall' && options.direction === 'nl-en' ? word.english : answer,
+    answer: kind === 'recall' && options.direction === 'nl-en' ? meaning : answer,
     choices: kind === 'article' ? ['de', 'het'] : choices,
     sentence: kind === 'cloze' ? sentence : undefined,
   };

@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { installPack } from '../lib/catalog/packs';
 import pool from '../lib/db';
 async function main() {
-  for (const id of ['starter', 'lexicon']) console.log(id, await installPack(id));
+  for (const id of ['starter', 'lexicon', 'situations']) console.log(id, await installPack(id));
 }
 main()
   .catch((error) => {

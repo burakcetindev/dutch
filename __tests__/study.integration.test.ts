@@ -98,6 +98,42 @@ integration('Persistent learning game and complete recovery', () => {
       (await vocabularyRepository.all()).find((word) => word.id === words[0].id)?.reviewCount,
     ).toBe(0);
   });
+  test('combos persist, reset after a mistake and never grow on a duplicate request', async () => {
+    let session = await start();
+    let result = await answer(session, 'de fiets');
+    session = result!.session;
+    const requestId = randomUUID();
+    result = await answer(session, 'het huis', requestId);
+    expect(result?.session).toMatchObject({ combo: 2, bestCombo: 2 });
+    expect((await answer(session, 'het huis', requestId))?.session).toMatchObject({
+      combo: 2,
+      bestCombo: 2,
+    });
+    result = await answer(result!.session, 'wrong');
+    expect(result?.session).toMatchObject({ combo: 0, bestCombo: 2 });
+    expect(await getSession(session.id)).toMatchObject({ combo: 0, bestCombo: 2 });
+  });
+  test('lesson labels filter without overwriting personal levels and learned words are queryable', async () => {
+    await vocabularyRepository.import([
+      {
+        ...words[0],
+        usage: {
+          level: 'B2',
+          meaning: 'a bicycle',
+          situation: 'A bike repair',
+          example: { nl: 'Mijn fiets is kapot.', en: 'My bicycle is broken.' },
+          cue: 'Remember de fiets.',
+        },
+      },
+    ]);
+    expect((await vocabularyRepository.all()).find((word) => word.id === words[0].id)?.level).toBe(
+      'unassessed',
+    );
+    expect(await queryLibrary({ level: 'B2', practical: true })).toMatchObject({ total: 1 });
+    const session = await start();
+    await answer(session, 'de fiets');
+    expect(await queryLibrary({ learned: true })).toMatchObject({ total: 1 });
+  });
   test('concurrent answers accept one position exactly once', async () => {
     const session = await start();
     const results = await Promise.allSettled([

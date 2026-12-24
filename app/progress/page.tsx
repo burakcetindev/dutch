@@ -11,6 +11,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { useVocabulary } from '@/src/components/VocabularyProvider';
+import { LevelTrail } from '@/src/components/game/LevelTrail';
+import { LearnedShelf } from '@/src/components/game/LearnedShelf';
 import { XPBar } from '@/src/components/game/XPBar';
 import { ActivityPreview } from '@/src/components/dashboard/ActivityPreview';
 import { achievementDefinitions } from '@/lib/learning/achievements';
@@ -65,6 +67,8 @@ export default function ProgressPage() {
           </div>
         </div>
       </section>
+      <LevelTrail collection={overview.collection} />
+      <LearnedShelf />
       <div className="progress-grid">
         <ActivityPreview game={game} />
         <section className="panel progress-totals">

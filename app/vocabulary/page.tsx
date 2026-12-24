@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { VocabularyWord } from '@/types/vocabulary';
 import { useVocabulary } from '@/src/components/VocabularyProvider';
+import { LevelTrail } from '@/src/components/game/LevelTrail';
 import { WordCard } from '@/src/components/vocabulary/WordCard';
 import { WordDialog } from '@/src/components/vocabulary/WordDialog';
 import { useRemote } from '@/src/hooks/useRemote';
@@ -56,6 +57,8 @@ function Library() {
     'starred',
     'suspended',
     'pack',
+    'practical',
+    'learned',
   ].some((key) => !!params.get(key) && params.get(key) !== 'all');
   return (
     <>
@@ -72,6 +75,10 @@ function Library() {
           Add word
         </button>
       </div>
+      <details className="library-chapters" open={!active}>
+        <summary>Explore your A1–B2 learning trail</summary>
+        {overview && <LevelTrail collection={overview.collection} />}
+      </details>
       <div className="library-toolbar">
         <label className="search-box">
           <Search size={20} />
@@ -86,7 +93,10 @@ function Library() {
             }}
           />
         </label>
-        <Link href="/practice" className="button secondary">
+        <Link
+          href={`/practice?${new URLSearchParams(Object.fromEntries(['level', 'category', 'practical', 'starred'].filter((key) => params.has(key)).map((key) => [key, params.get(key)!]))).toString()}`}
+          className="button secondary"
+        >
           <Gamepad2 size={18} />
           Play & learn
         </Link>
@@ -149,6 +159,20 @@ function Library() {
         >
           Paused
         </button>
+        <button
+          className={`filter-chip ${params.get('practical') === 'true' ? 'selected' : ''}`}
+          aria-pressed={params.get('practical') === 'true'}
+          onClick={() => change('practical', params.get('practical') === 'true' ? 'false' : 'true')}
+        >
+          Real-life lessons
+        </button>
+        <button
+          className={`filter-chip ${params.get('learned') === 'true' ? 'selected' : ''}`}
+          aria-pressed={params.get('learned') === 'true'}
+          onClick={() => change('learned', params.get('learned') === 'true' ? 'false' : 'true')}
+        >
+          Recalled correctly
+        </button>
         {active && (
           <button
             className="text-link"
@@ -172,9 +196,10 @@ function Library() {
         <label>
           Sort by
           <select
-            value={params.get('sort') || 'alphabetical'}
+            value={params.get('sort') || 'recommended'}
             onChange={(event) => change('sort', event.target.value)}
           >
+            <option value="recommended">Recommended lessons</option>
             <option value="alphabetical">Dutch A–Z</option>
             <option value="frequency">Most common first</option>
             <option value="recent">Recently added</option>

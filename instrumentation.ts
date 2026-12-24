@@ -4,5 +4,6 @@ export async function register() {
     const { installPack } = await import('./lib/catalog/packs');
     await installPack('starter');
     await installPack('lexicon');
+    await installPack('situations');
   }
 }

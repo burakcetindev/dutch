@@ -12,6 +12,8 @@ export async function GET(request: NextRequest) {
     if (request.nextUrl.searchParams.has('paged')) {
       const p = request.nextUrl.searchParams;
       const result = await queryLibrary({
+        practical: p.get('practical') === 'true',
+        learned: p.get('learned') === 'true',
         search: p.get('search') || undefined,
         category: p.get('category') || undefined,
         level: p.get('level') || undefined,

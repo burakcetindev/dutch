@@ -5,7 +5,16 @@ export type CEFRLevel =
 
 export type ProgressStatus = 'new' | 'learning' | 'mastered';
 
+export interface WordUsage {
+  meaning: string;
+  level: 'A1' | 'A2' | 'B1' | 'B2';
+  situation: string;
+  example: { nl: string; en: string };
+  cue: string;
+}
+
 export interface VocabularyWord {
+  usage?: WordUsage;
   id: string;
   dutch: string;
   english: string;

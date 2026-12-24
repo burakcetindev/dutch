@@ -4,6 +4,7 @@ import { parseJSON } from '@/lib/import-export';
 import { vocabularyRepository } from '@/lib/repository';
 import { transaction } from '@/lib/server/transaction';
 import { ValidationError } from '@/lib/validation';
+import situations from '@/public/data/situations/manifest.json';
 import manifest from '@/public/data/lexicon/manifest.json';
 
 export const packDefinitions = [
@@ -29,6 +30,17 @@ export const packDefinitions = [
     license: 'CC BY-SA 4.0 · CC BY 4.0 frequency data',
     color: 'violet',
   },
+  {
+    id: 'situations',
+    version: situations.version,
+    title: 'Real-life Dutch · A1–B2',
+    subtitle: 'Practical situations, translated examples and memory cues.',
+    count: situations.count,
+    withExamples: situations.count,
+    withArticles: situations.withArticles,
+    license: 'Original lessons · CC BY 4.0',
+    color: 'amber',
+  },
 ] as const;
 
 /** Install pinned offline content atomically without replacing personal translations or progress. */
@@ -36,7 +48,11 @@ export async function installPack(id: string) {
   const pack = packDefinitions.find((item) => item.id === id);
   if (!pack) throw new ValidationError('Choose an available vocabulary pack.');
   const files =
-    id === 'starter' ? ['starter.json'] : manifest.files.map((file) => `lexicon/${file}`);
+    id === 'starter'
+      ? ['starter.json']
+      : id === 'situations'
+        ? situations.files.map((file) => `situations/${file}`)
+        : manifest.files.map((file) => `lexicon/${file}`);
   const words = (
     await Promise.all(
       files.map(async (file) =>

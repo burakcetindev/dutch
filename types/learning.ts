@@ -16,6 +16,8 @@ export interface StudyOptions {
   level?: string;
   cram?: boolean;
   ids?: string[];
+  practical?: boolean;
+  starred?: boolean;
 }
 export interface StudyItem {
   word: VocabularyWord;
@@ -48,6 +50,8 @@ export interface StudySession {
   status: 'active' | 'complete' | 'abandoned';
   question?: PublicQuestion;
   missedIds: string[];
+  combo: number;
+  bestCombo: number;
   options: StudyOptions;
 }
 export interface AnswerResult {
@@ -57,12 +61,16 @@ export interface AnswerResult {
   expected: string;
   explanation: string;
   xp: number;
+  example?: VocabularyWord['example'];
+  situation?: string;
+  cue?: string;
   nextReview?: string;
   scheduled: boolean;
   session: StudySession;
   newAchievements: string[];
 }
 export interface ActivityDay {
+  articles?: number;
   day: string;
   words: number;
   reviews: number;
@@ -95,6 +103,7 @@ export interface CollectionSummary {
   starred: number;
   suspended: number;
   articles: number;
+  trail: { level: string; total: number; learning: number; mastered: number; reviewed: number }[];
   byCategory: Record<string, number>;
   byLevel: Record<string, number>;
   options: { categories: string[]; levels: string[]; functions: string[] };

@@ -1,0 +1,20 @@
+{
+  "id": "situations",
+  "version": "1",
+  "count": 313,
+  "withExamples": 313,
+  "withArticles": 105,
+  "files": [
+    "words-01.json",
+    "words-02.json",
+    "words-03.json",
+    "words-04.json"
+  ],
+  "originalSituations": 160,
+  "levels": {
+    "A1": 193,
+    "A2": 40,
+    "B1": 40,
+    "B2": 40
+  }
+}

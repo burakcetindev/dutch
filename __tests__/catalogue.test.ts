@@ -47,3 +47,21 @@ test('new unlabeled imports stay unassessed instead of inventing a CEFR level', 
   expect(validateWords([{ dutch: 'voorbeeld', english: 'example' }])[0].level).toBe('unassessed');
   expect(parseCSV('Dutch,English\nvoorbeeld,example')[0].level).toBe('unassessed');
 });
+test('real-life lessons provide four levels, bilingual context, memory cues and lossless exports', () => {
+  const manifest = JSON.parse(readFileSync('public/data/situations/manifest.json', 'utf8'));
+  const lessons = manifest.files.flatMap((file: string) =>
+    parseJSON(readFileSync(`public/data/situations/${file}`, 'utf8')),
+  );
+  expect(lessons).toHaveLength(manifest.count);
+  expect(new Set(lessons.map((word: any) => word.dutch)).size).toBe(manifest.count);
+  for (const level of ['A1', 'A2', 'B1', 'B2'])
+    expect(
+      lessons.filter((word: any) => word.usage?.level === level).length,
+    ).toBeGreaterThanOrEqual(40);
+  expect(
+    lessons.every(
+      (word: any) => word.usage?.example.nl && word.usage?.example.en && word.usage?.cue,
+    ),
+  ).toBe(true);
+  expect(parseCSV(vocabularyCSV(lessons))[0].usage).toEqual(lessons[0].usage);
+});

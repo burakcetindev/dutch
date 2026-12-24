@@ -72,6 +72,21 @@ export function validateUpdates(input: unknown): Partial<VocabularyWord> {
       result[key] = raw[key];
     }
   }
+  if ('usage' in raw && raw.usage != null) {
+    const usage = raw.usage as Record<string, any>;
+    if (!['A1', 'A2', 'B1', 'B2'].includes(usage.level))
+      throw new ValidationError('Invalid lesson level.');
+    result.usage = {
+      level: usage.level,
+      meaning: text(usage.meaning, 'Lesson meaning', 512, true),
+      situation: text(usage.situation, 'Situation', 120, true),
+      example: {
+        nl: text(usage.example?.nl, 'Dutch situation', 600, true),
+        en: text(usage.example?.en, 'English situation', 600, true),
+      },
+      cue: text(usage.cue, 'Memory cue', 500, true),
+    };
+  }
   if ('audio' in raw && raw.audio != null) {
     const audio = raw.audio as Record<string, unknown>;
     if (

@@ -15,7 +15,7 @@ export async function requestJSON(url: string, init?: RequestInit) {
 }
 
 /** Abort obsolete requests, reuse recent pages, and keep a confirmed page visible while refreshing. */
-export function useRemote<T>(url: string | null, revision = 0) {
+export function useRemote<T>(url: string | null, revision = 0, cacheable = true) {
   const key = `${revision}:${url}`;
   const [state, setState] = useState<{
     key: string;
@@ -23,11 +23,17 @@ export function useRemote<T>(url: string | null, revision = 0) {
     data?: T;
     loading: boolean;
     error: string;
-  }>({ key, url, data: cache.get(key) as T | undefined, loading: !!url, error: '' });
+  }>({
+    key,
+    url,
+    data: cacheable ? (cache.get(key) as T | undefined) : undefined,
+    loading: !!url,
+    error: '',
+  });
   useEffect(() => {
     if (!url) return;
     const controller = new AbortController();
-    const cached = cache.get(key) as T | undefined;
+    const cached = cacheable ? (cache.get(key) as T | undefined) : undefined;
     setState((current) => ({
       key,
       url,
@@ -38,7 +44,7 @@ export function useRemote<T>(url: string | null, revision = 0) {
     requestJSON(url, { signal: controller.signal })
       .then((data) => {
         if (controller.signal.aborted) return;
-        cache.set(key, data);
+        if (cacheable) cache.set(key, data);
         if (cache.size > 12) cache.delete(cache.keys().next().value!);
         setState({ key, url, data, loading: false, error: '' });
       })
@@ -51,9 +57,10 @@ export function useRemote<T>(url: string | null, revision = 0) {
         }));
       });
     return () => controller.abort();
-  }, [url, revision, key]);
+  }, [url, revision, key, cacheable]);
   return {
-    data: state.url === url ? state.data : (cache.get(key) as T | undefined),
+    data:
+      state.url === url ? state.data : cacheable ? (cache.get(key) as T | undefined) : undefined,
     loading: state.key !== key || state.loading,
     error: state.key === key ? state.error : '',
   };

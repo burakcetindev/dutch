@@ -1,11 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { Pencil, Trash2, Volume2, ArrowUpRight, Star, Pause, Play, BookOpen } from 'lucide-react';
+import { Pencil, Trash2, Volume2, ArrowUpRight, Star, Pause, Play } from 'lucide-react';
 import { VocabularyWord } from '@/types/vocabulary';
 import { articleFor, frequencyLabel, lemma, levelLabel } from '@/lib/learning/labels';
 import { formatPracticeSentence } from '@/lib/practice';
 import { useVocabulary } from '../VocabularyProvider';
 import { WordDialog } from './WordDialog';
+import { WordExperience } from './WordExperience';
 import { playRecording } from './pronunciation';
 
 export function WordCard({ word }: { word: VocabularyWord }) {
@@ -72,21 +73,7 @@ export function WordCard({ word }: { word: VocabularyWord }) {
         {word.pos || 'Word or expression'}
         {word.suspended ? ' · paused' : ''}
       </p>
-      <div className="card-context">
-        {word.example?.nl ? (
-          <div className="word-example">
-            <p lang="nl">{word.example.nl}</p>
-            <p>{word.example.en}</p>
-          </div>
-        ) : (
-          <div className="context-placeholder">
-            <BookOpen size={16} />
-            <span>
-              Make it yours with a sentence.<small>Add one in the word details.</small>
-            </span>
-          </div>
-        )}
-      </div>
+      <WordExperience word={word} />
       <div className="word-tags">
         {word.categories.slice(0, 2).map((category) => (
           <span key={category}>{category}</span>

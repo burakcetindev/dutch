@@ -13,12 +13,18 @@ function Practice() {
   const params = useSearchParams();
   const router = useRouter();
   const { overview, invalidate } = useVocabulary();
-  const [mode, setMode] = useState<StudyMode>('mixed');
+  const [mode, setMode] = useState<StudyMode>(
+    ['mixed', 'recall', 'typing', 'choice', 'article', 'cloze', 'listening'].includes(
+      params.get('mode') || '',
+    )
+      ? (params.get('mode') as StudyMode)
+      : 'mixed',
+  );
   const [size, setSize] = useState(10);
   const [direction, setDirection] = useState<'nl-en' | 'en-nl'>('nl-en');
   const [category, setCategory] = useState(params.get('category') || 'all');
   const [level, setLevel] = useState(params.get('level') || 'all');
-  const [cram, setCram] = useState(!!params.get('mistakes'));
+  const [cram, setCram] = useState(!!params.get('mistakes') || !!params.get('word'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [startId, setStartId] = useState(() => crypto.randomUUID());
@@ -41,7 +47,9 @@ function Practice() {
             category,
             level,
             cram,
-            ids: params.get('mistakes')?.split(','),
+            ids: (params.get('mistakes') || params.get('word'))?.split(','),
+            practical: params.get('practical') === 'true',
+            starred: params.get('starred') === 'true',
           },
         }),
       });

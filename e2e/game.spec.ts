@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 const category = `Browser quest ${randomUUID()}`;
 const id = `browser-game-${randomUUID()}`;
 test.beforeAll(async ({ request }) => {
-  for (const pack of ['starter', 'lexicon'])
+  for (const pack of ['starter', 'lexicon', 'situations'])
     expect((await request.post('/api/packs', { data: { id: pack } })).ok()).toBe(true);
   expect(
     (
@@ -153,4 +153,30 @@ test('mobile controls fit, geometry is aligned, and reduced motion disables deco
     }));
     expect(bounds.scroll).toBeLessThanOrEqual(bounds.width);
   }
+});
+test('the level passport opens practical lessons and memory cards retain translated context', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/vocabulary');
+  await page.getByRole('link', { name: 'Explore B2 words', exact: true }).click();
+  await expect(page).toHaveURL(/practical=true&level=B2/);
+  const card = page.locator('.word-card').first();
+  await expect(card.locator('.situation-caption small')).toHaveText('B2 lesson');
+  await expect(card.locator('.situation-example .example-translation')).toBeVisible();
+  const translation = await card.locator('.example-translation').textContent();
+  await card.getByRole('button', { name: 'Try from memory' }).click();
+  await expect(card.getByText('Can you say this in Dutch?')).toBeVisible();
+  await expect(card.locator('.situation-example p')).toHaveText(translation!);
+  await card.getByRole('button', { name: 'Reveal Dutch' }).click();
+  await card.getByText('A little memory cue').click();
+  await expect(card.locator('.memory-cue p')).toBeVisible();
+  await card.getByRole('link', { name: 'Practise this word' }).click();
+  await page.getByRole('button', { name: 'Begin adventure' }).click();
+  await expect(page.locator('.challenge-card')).toBeVisible();
+  const { game } = await (await request.get('/api/learning')).json();
+  await expect(page.locator('.combo-meter')).toContainText('Build your rhythm');
+  await page.reload();
+  await expect(page.locator('.challenge-card')).toBeVisible();
+  expect(game.activeSession.total).toBe(1);
 });

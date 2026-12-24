@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2, ArrowRight, Eye, Check, X } from 'lucide-react';
 import { AnswerResult, Grade, StudySession } from '@/types/learning';
 import { playRecording, stopRecording } from '../vocabulary/pronunciation';
+import { Celebration } from './Celebration';
 import { levelLabel } from '@/lib/learning/labels';
 const titles = {
   recall: 'LET YOUR MEMORY DO ITS THING',
@@ -183,6 +184,9 @@ export function Challenge({
             ))}
           </div>
         )}
+        {feedback?.correct && (
+          <Celebration key={feedback.requestId} burst={feedback.session.combo >= 3} />
+        )}
         {feedback && (
           <div className="answer-feedback" role="status">
             <span className="feedback-icon">
@@ -196,6 +200,14 @@ export function Challenge({
               </span>
             </div>
             <span className="xp-earned">+{feedback.xp} XP</span>
+          </div>
+        )}
+        {feedback?.example?.nl && (
+          <div className="feedback-situation">
+            <span className="eyebrow">{feedback.situation || 'USE IT IN A SENTENCE'}</span>
+            <p lang="nl">{feedback.example.nl}</p>
+            <p>{feedback.example.en}</p>
+            {feedback.cue && <small>{feedback.cue}</small>}
           </div>
         )}
         {feedback && (

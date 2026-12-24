@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, Check, RotateCcw, Target, Zap } from 'lucide-react';
 import { StudySession } from '@/types/learning';
+import { Celebration } from './Celebration';
 import { Mascot } from './Mascot';
 export function SessionSummary({
   session,
@@ -12,6 +13,7 @@ export function SessionSummary({
   const accuracy = session.total ? Math.round((session.correct / session.total) * 100) : 0;
   return (
     <section className="session-complete panel">
+      <Celebration burst />
       <div className="summary-mascot">
         <Mascot celebrating />
       </div>
@@ -43,6 +45,9 @@ export function SessionSummary({
           <small>Remembered</small>
         </div>
       </div>
+      <p className="combo-summary">
+        Best run: {session.bestCombo} answers in a row. Your effort is saved.
+      </p>
       <p className="summary-note">
         {session.options.cram
           ? 'Free practice leaves your review schedule unchanged.'
