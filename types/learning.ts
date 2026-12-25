@@ -38,8 +38,17 @@ export interface WordPair {
   englishTerms?: string[];
 }
 
+export interface StudyWordMix {
+  distinct: number;
+  groups: { label: string; total: number }[];
+  topics: number;
+  recent?: number;
+  recentDue?: number;
+}
+
 export interface StudyItem {
   word: VocabularyWord;
+  selection?: { recent: boolean; review: boolean };
   kind: ExerciseKind;
   prompt: string;
   answer: string;
@@ -73,6 +82,7 @@ export interface StudySession {
   status: 'active' | 'complete' | 'abandoned';
   question?: PublicQuestion;
   missedIds: string[];
+  wordMix?: StudyWordMix;
   combo: number;
   bestCombo: number;
   options: StudyOptions;
@@ -103,6 +113,7 @@ export interface ActivityDay {
   xp: number;
 }
 export interface GameSummary {
+  newWordsRemaining?: number;
   settings: LearnerSettings;
   xp: number;
   level: number;
@@ -133,7 +144,18 @@ export interface CollectionSummary {
   byLevel: Record<string, number>;
   options: { categories: string[]; levels: string[]; functions: string[] };
 }
+export interface PracticeHistory {
+  sessions: number;
+  answers: number;
+  distinct: number;
+  groups: StudyWordMix['groups'];
+  topics: number;
+  repeats: number;
+  dueRepeats?: number;
+}
+
 export interface LearningOverview {
+  practiceHistory?: PracticeHistory;
   collection: CollectionSummary;
   game: GameSummary;
 }

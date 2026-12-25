@@ -1,5 +1,7 @@
 import type { PoolClient } from 'pg';
 import type { StudyItem, StudyOptions } from '@/types/learning';
+import { recentPractice } from './practice-history';
+import { chooseVariedWords } from '@/lib/learning/word-variety';
 import { mapWord, vocabularyColumns } from '@/lib/repository';
 import {
   clozeSentence,
@@ -46,21 +48,52 @@ export async function buildDeck(
     );
   if (!options.cram)
     clauses.push("(progress='new' OR next_review IS NULL OR next_review <= NOW())");
-  // New words are selected by corpus frequency, not by alphabetic accident.
+  const recency = new Map<string, number>();
+  for (const [index, items] of (await recentPractice(client, 2)).entries()) {
+    for (const item of items) {
+      if (!recency.has(item.word.id)) recency.set(item.word.id, 2 - index);
+    }
+  }
+  // Prefer words outside the recent decks before bounding the candidate pool.
+  // Due reviews keep their existing ordering and get first claim on every slot.
+  const recencyOrder = recency.size
+    ? `CASE WHEN id = ANY(${param([...recency].filter(([, rank]) => rank === 2).map(([id]) => id))}::text[]) THEN 2
+             WHEN id = ANY(${param([...recency.keys()])}::text[]) THEN 1 ELSE 0 END`
+    : undefined;
   const order = options.cram
-    ? 'random()'
-    : "CASE WHEN progress='new' THEN 1 ELSE 0 END, next_review ASC NULLS FIRST, frequency_rank ASC NULLS LAST, review_count, id";
+    ? [recencyOrder, 'random()'].filter(Boolean).join(', ')
+    : [
+        "CASE WHEN progress='new' THEN 1 ELSE 0 END",
+        "CASE WHEN progress <> 'new' THEN next_review END ASC NULLS FIRST",
+        recencyOrder && `CASE WHEN progress='new' THEN ${recencyOrder} ELSE 0 END`,
+        'frequency_rank ASC NULLS LAST',
+        'review_count',
+        'id',
+      ]
+        .filter(Boolean)
+        .join(', ');
   const result = await client.query(
     `SELECT ${vocabularyColumns} FROM vocabulary WHERE ${clauses.join(' AND ')} ORDER BY ${order} LIMIT 500`,
     values,
   );
-  let newCount = 0;
-  const chosen = result.rows
+  const eligible = result.rows
     .map(mapWord)
     .filter((word) => options.mode !== 'cloze' || clozeSentence(word))
-    .filter((word) => options.mode !== 'order' || sentenceForOrdering(word))
-    .filter((word) => options.cram || word.progress !== 'new' || newCount++ < newLimit)
-    .slice(0, options.size);
+    .filter((word) => options.mode !== 'order' || sentenceForOrdering(word));
+  const reviews = options.cram
+    ? []
+    : eligible.filter((word) => word.progress !== 'new').slice(0, options.size);
+  const remaining = options.size - reviews.length;
+  const discovery = options.cram ? eligible : eligible.filter((word) => word.progress === 'new');
+  const chosen = [
+    ...reviews,
+    ...chooseVariedWords(
+      discovery,
+      options.cram ? remaining : Math.min(newLimit, remaining),
+      recency,
+      reviews,
+    ),
+  ];
   if (!chosen.length) return [];
   const alternatives = await client.query(
     `SELECT ${vocabularyColumns} FROM vocabulary WHERE NOT suspended ORDER BY frequency_rank NULLS LAST, id LIMIT 200`,
@@ -77,7 +110,12 @@ export async function buildDeck(
     recent.rows.map((row) => [row.word_id, row.exercise]),
   );
   const seed = Math.floor(Math.random() * 10000);
-  return options.mode === 'mixed'
-    ? mixExercises(chosen, options, distractors, previousKinds, seed)
-    : chosen.map((word, index) => makeStudyItem(word, options, seed + index, distractors));
+  const items =
+    options.mode === 'mixed'
+      ? mixExercises(chosen, options, distractors, previousKinds, seed)
+      : chosen.map((word, index) => makeStudyItem(word, options, seed + index, distractors));
+  return items.map((item, index) => ({
+    ...item,
+    selection: { recent: recency.has(item.word.id), review: index < reviews.length },
+  }));
 }

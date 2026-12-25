@@ -11,6 +11,7 @@ export function SessionSummary({
   onRestart: () => void;
 }) {
   const accuracy = session.total ? Math.round((session.correct / session.total) * 100) : 0;
+  const mix = session.wordMix;
   return (
     <section className="session-complete panel">
       <Celebration burst />
@@ -45,6 +46,22 @@ export function SessionSummary({
           <small>Remembered</small>
         </div>
       </div>
+      {mix && (
+        <div className="summary-note">
+          <h3>Vocabulary mix</h3>
+          <p>
+            {mix.distinct} distinct {mix.distinct === 1 ? 'word' : 'words'}
+            {mix.topics > 0 && ` across ${mix.topics} ${mix.topics === 1 ? 'topic' : 'topics'}`}
+          </p>
+          <p>{mix.groups.map(({ label, total }) => `${label} ${total}`).join(' · ')}</p>
+          {mix.recent !== undefined && (
+            <p>
+              {mix.recent} seen in the last two sessions
+              {Boolean(mix.recentDue) && ` · ${mix.recentDue} were due for review`}
+            </p>
+          )}
+        </div>
+      )}
       <p className="combo-summary">
         Best run: {session.bestCombo} answers in a row. Your effort is saved.
       </p>

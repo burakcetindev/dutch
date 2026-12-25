@@ -29,7 +29,9 @@ function Practice() {
   const [startId, setStartId] = useState(() => crypto.randomUUID());
   const sessionId = params.get('session');
   const active = overview?.game.activeSession;
-  const start = async () => {
+  const history = overview?.practiceHistory;
+  const newWordsRemaining = overview?.game.newWordsRemaining;
+  const start = async (freePractice = cram, selectedMode = mode) => {
     if (busy) return;
     setBusy(true);
     setError('');
@@ -41,12 +43,12 @@ function Practice() {
           action: 'start',
           requestId: startId,
           options: {
-            mode,
+            mode: selectedMode,
             size,
             direction,
             category,
             level,
-            cram,
+            cram: freePractice,
             ids: (params.get('mistakes') || params.get('word'))?.split(','),
             practical: params.get('practical') === 'true',
             starred: params.get('starred') === 'true',
@@ -134,6 +136,27 @@ function Practice() {
             onChange={() => setEmptyReason('')}
           >
             <legend className="sr-only">Choose your practice</legend>
+            {history && history.sessions > 0 && (
+              <section className="panel session-options" aria-label="Recent vocabulary">
+                <h2>Recent vocabulary</h2>
+                <p>
+                  {history.distinct} distinct {history.distinct === 1 ? 'word' : 'words'} in{' '}
+                  {history.answers} {history.answers === 1 ? 'answer' : 'answers'} across{' '}
+                  {history.sessions} {history.sessions === 1 ? 'session' : 'sessions'}.
+                </p>
+                <p>
+                  {history.repeats} seen in either of the preceding two sessions
+                  {history.dueRepeats !== undefined &&
+                    ` · ${history.dueRepeats} were due for review`}
+                  .
+                </p>
+                <p>
+                  {history.groups.map(({ label, total }) => `${label} ${total}`).join(' · ')}
+                  {history.topics > 0 &&
+                    ` · ${history.topics} ${history.topics === 1 ? 'topic' : 'topics'}`}
+                </p>
+              </section>
+            )}
             <div className="section-heading">
               <div>
                 <span className="eyebrow">01 / PICK YOUR PLAY STYLE</span>
@@ -155,7 +178,10 @@ function Practice() {
               <div>
                 <span className="eyebrow">02 / MAKE IT YOURS</span>
                 <h2>A small session, your way.</h2>
-                <p>Due reviews come first. New words follow your daily limit.</p>
+                <p>
+                  Due reviews come first. Any new words draw from a mix of word types and topics,
+                  within your daily limit.
+                </p>
               </div>
               <div className="session-controls">
                 <label>
@@ -207,7 +233,9 @@ function Practice() {
                 />
                 <span>
                   <strong>Free practice</strong>
-                  <small>Explore any matching words while keeping review dates unchanged.</small>
+                  <small>
+                    Gives less recently practised words a turn and keeps review dates unchanged.
+                  </small>
                 </span>
                 <RotateCcw size={19} />
               </label>
@@ -219,8 +247,9 @@ function Practice() {
               )}
               <div className="start-session-row">
                 <span>
-                  {overview.collection.due} reviews ready · {overview.game.settings.newPerDay} new
-                  words per day
+                  {overview.collection.due} reviews due in your library
+                  {newWordsRemaining !== undefined &&
+                    ` · ${newWordsRemaining} new words left today`}
                 </span>
                 <button
                   type="button"
@@ -233,20 +262,40 @@ function Practice() {
                 </button>
               </div>
             </section>
+            {!cram && !params.get('word') && !params.get('mistakes') && (
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => {
+                  setCram(true);
+                  setMode('mixed');
+                  void start(true, 'mixed');
+                }}
+                disabled={!overview.collection.total}
+              >
+                Explore fresh words
+              </button>
+            )}
           </fieldset>
           {emptyReason && (
             <section className="empty-panel" role="status">
-              <h2>You’re caught up for this selection.</h2>
+              <h2>
+                {cram
+                  ? 'No matching words for this selection.'
+                  : 'You’re caught up for this selection.'}
+              </h2>
               <p>{emptyReason}</p>
-              <button
-                className="button primary"
-                onClick={() => {
-                  setCram(true);
-                  setEmptyReason('');
-                }}
-              >
-                Switch to free practice
-              </button>
+              {!cram && (
+                <button
+                  className="button primary"
+                  onClick={() => {
+                    setCram(true);
+                    setEmptyReason('');
+                  }}
+                >
+                  Switch to free practice
+                </button>
+              )}
             </section>
           )}
           {error && (

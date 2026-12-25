@@ -80,7 +80,7 @@ export async function gameSummary(client: PoolClient, now = new Date()): Promise
     `SELECT local_day::text AS day,count(*)::int AS reviews,count(*) FILTER(WHERE correct)::int AS correct,sum(xp)::int AS xp,count(*) FILTER(WHERE exercise='article' AND correct)::int AS articles FROM review_events WHERE local_day IS NOT NULL GROUP BY local_day ORDER BY local_day`,
   );
   const rewards = await client.query(
-    'SELECT local_day::text AS day,count(*)::int AS words FROM daily_word_rewards GROUP BY local_day',
+    'SELECT local_day::text AS day,count(*)::int AS words,count(*) FILTER (WHERE introduced)::int AS introduced FROM daily_word_rewards GROUP BY local_day',
   );
   const wordsByDay = new Map(rewards.rows.map((row) => [row.day, row.words]));
   const days = activity.rows.map((row) => ({ ...row, words: wordsByDay.get(row.day) || 0 }));
@@ -105,6 +105,10 @@ export async function gameSummary(client: PoolClient, now = new Date()): Promise
   });
   return {
     settings,
+    newWordsRemaining: Math.max(
+      0,
+      settings.newPerDay - (rewards.rows.find((row) => row.day === today)?.introduced || 0),
+    ),
     xp,
     ...levelProgress(xp),
     ...streaks(

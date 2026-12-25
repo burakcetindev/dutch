@@ -16,6 +16,7 @@ import {
 import { gameSummary, saveSettings } from '@/lib/server/game-progress';
 import { exportArchive, restoreArchive } from '@/lib/server/archive';
 import { transaction } from '@/lib/server/transaction';
+import { practiceHistory } from '@/lib/server/practice-history';
 import { wordHistory } from '@/lib/server/word-history';
 import { queryLibrary } from '@/lib/server/library';
 import { StudySession } from '@/types/learning';
@@ -90,6 +91,77 @@ integration('Persistent learning game and complete recovery', () => {
     const summary = await transaction((client) => gameSummary(client), true);
     expect(summary).toMatchObject({ xp: 12, reviews: 1, today: { words: 1 }, streak: 1 });
     expect(summary.achievements.some((badge) => badge.key === 'first-step')).toBe(true);
+  });
+  test('free practice avoids both recent sessions and falls back when a word is explicitly requested', async () => {
+    await answer(await start('typing', true, [words[0].id]), 'de fiets');
+    await answer(await start('typing', true, [words[1].id]), 'het huis');
+    let session = await start('typing', true);
+    for (let index = 0; index < 3; index++) {
+      expect([words[0].id, words[1].id]).not.toContain(session.question?.wordId);
+      session = (await answer(session, 'wrong'))!.session;
+    }
+    await abandonSession(session.id);
+    const focused = await start('typing', true, [words[1].id]);
+    expect(focused.question?.wordId).toBe(words[1].id);
+    const result = await answer(focused, 'het huis');
+    expect(result?.session.wordMix).toMatchObject({ distinct: 1, recent: 1, recentDue: 0 });
+    expect(await transaction(practiceHistory, true)).toMatchObject({
+      sessions: 4,
+      answers: 6,
+      distinct: 5,
+      repeats: 1,
+      dueRepeats: 0,
+    });
+  });
+
+  test('scheduled practice serves due cards first and varies new words within the daily allowance', async () => {
+    await vocabularyRepository.import(
+      validateWords([
+        {
+          id: 'study-fixture-verb',
+          dutch: 'reizen',
+          english: 'travel',
+          pos: 'werkwoord',
+          categories: ['Fixture'],
+          frequencyRank: 40,
+        },
+        {
+          id: 'study-fixture-phrase',
+          dutch: 'hoe laat',
+          english: 'what time',
+          pos: 'expression',
+          categories: ['Fixture'],
+          frequencyRank: 41,
+        },
+      ]),
+    );
+    await answer(await start('typing', true, [words[0].id]), 'de fiets');
+    await pool.query(
+      "UPDATE vocabulary SET progress='learning', next_review=NOW() - INTERVAL '1 day' WHERE id=$1",
+      [words[0].id],
+    );
+    await saveSettings({ newPerDay: 2 });
+    let session = await start();
+    expect(session.total).toBe(3);
+    expect(session.question?.wordId).toBe(words[0].id);
+    session = (await answer(session, 'de fiets'))!.session;
+    const discovered = [session.question?.wordId];
+    session = (await answer(session, 'wrong'))!.session;
+    discovered.push(session.question?.wordId);
+    expect(discovered).toEqual(
+      expect.arrayContaining(['study-fixture-verb', 'study-fixture-phrase']),
+    );
+    const result = await answer(session, 'wrong');
+    expect(result?.session.wordMix).toMatchObject({
+      distinct: 3,
+      recent: 1,
+      recentDue: 1,
+      groups: expect.arrayContaining([
+        { label: 'Nouns', total: 1 },
+        { label: 'Verbs', total: 1 },
+        { label: 'Phrases', total: 1 },
+      ]),
+    });
   });
   test('an article correction during a saved session cannot schedule stale content', async () => {
     const session = await start();

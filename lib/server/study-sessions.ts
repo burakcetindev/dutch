@@ -1,3 +1,4 @@
+import { summarizeWordMix } from '@/lib/learning/word-variety';
 import { contextExample, wordPair } from '@/lib/learning/context';
 import { QueryResultRow } from 'pg';
 import { randomUUID } from 'crypto';
@@ -105,6 +106,7 @@ async function publicSession(row: QueryResultRow): Promise<StudySession> {
     status: row.status,
     question,
     missedIds: [],
+    wordMix: row.status === 'complete' ? summarizeWordMix(items) : undefined,
     options: row.options,
   };
 }
