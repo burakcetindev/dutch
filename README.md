@@ -1,6 +1,6 @@
 # Woord — your Dutch adventure
 
-**Version 0.1.2** · [Release notes](docs/RELEASE-0.1.2.md) · [Developer guide](docs/README.md)
+**Version 0.1.3** · [Release notes](docs/RELEASE-0.1.3.md) · [Developer guide](docs/README.md)
 
 A private Dutch vocabulary app with playful challenges, spaced repetition, and a
 PostgreSQL database you control. No account or subscription required.
@@ -44,6 +44,11 @@ schedules reviews with a 90% retention target, short learning/relearning steps,
 and a maximum interval of 365 days. Recall offers Again, Hard, Got it and Easy;
 other modes check answers on the server. Dutch accents and known noun articles
 matter. Listening and sentence gaps grade the actual word, without an extra article.
+
+Free practice prefers words outside your two most recent sessions with answers.
+Scheduled practice serves due reviews first, then mixes the types and topics of
+new words within your daily allowance. Session results show distinct words,
+word types, and recent repeats, including repeats that were due for review.
 
 Mixed decks spread out exercise formats and try a different format the next time you see a word.
 Build sentences from Dutch tiles or match a Dutch prompt to its English meaning.
